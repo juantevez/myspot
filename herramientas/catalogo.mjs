@@ -1,6 +1,6 @@
 // Genera sitio/data/catalog.json con URLs firmadas. Lo corre Amplify en cada build.
 import { mkdir, writeFile } from 'node:fs/promises';
-import { enParalelo, paraPublicar, porArtista } from './biblioteca.mjs';
+import { enParalelo, paraPublicar, porArtista } from './comun.mjs';
 import { crearS4, explicar, sinConfigurar } from './s4.mjs';
 
 const DATOS = 'sitio/data';
@@ -41,6 +41,12 @@ try {
   if (faltantes) console.warn(`⚠ ${faltantes} temas figuran en fichas pero no están en S4: se omiten.`);
   console.log(`Catálogo: ${albumes.length} álbumes, ${albumes.reduce((s, a) => s + a.pistas.length, 0)} temas. Los enlaces vencen el ${expira.toISOString()}.`);
 } catch (e) {
-  console.error(`No se pudo generar el catálogo: ${explicar(e)}`);
+  // Por stdout: algunos servicios recortan stderr. Nunca se muestran valores, solo si están bien cargados.
+  console.log(`No se pudo generar el catálogo: ${explicar(e)}`);
+  for (const n of ['S4_ENDPOINT', 'S4_REGION', 'S4_BUCKET', 'S4_ACCESS_KEY', 'S4_SECRET_KEY']) {
+    const v = process.env[n];
+    const estado = !v ? 'FALTA' : /^\s|\s$|^["']|["']$/.test(v) ? 'tiene espacios o comillas de más' : n === 'S4_ENDPOINT' && !/^https?:\/\//.test(v) ? 'tiene que empezar con https://' : 'cargada';
+    console.log(`  ${n}: ${estado}`);
+  }
   process.exit(1);
 }

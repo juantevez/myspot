@@ -4,6 +4,9 @@ import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { parseFile } from 'music-metadata';
 import sharp from 'sharp';
+import { enParalelo, paraPublicar, porArtista } from './comun.mjs';
+
+export { enParalelo, paraPublicar, porArtista };
 
 const AUDIO = /\.(mp3|m4a)$/i;
 const IMAGEN = /\.(jpe?g|png|webp)$/i;
@@ -43,14 +46,6 @@ const masComun = (xs) => {
   for (const x of xs) if (x != null && x !== '') c.set(x, (c.get(x) ?? 0) + 1);
   return [...c].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 };
-
-/** Ejecuta fn sobre cada item con un máximo de n en paralelo. */
-export async function enParalelo(items, n, fn) {
-  let i = 0;
-  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
-    while (i < items.length) await fn(items[i++]);
-  }));
-}
 
 export async function leerBiblioteca(carpeta, { avisar = () => {} } = {}) {
   const raiz = path.resolve(carpeta);
@@ -123,9 +118,6 @@ export function agrupar(pistas) {
   }).sort(porArtista);
 }
 
-export const porArtista = (a, b) =>
-  a.artista.localeCompare(b.artista, 'es', { sensitivity: 'base' }) || (a.anio ?? 9999) - (b.anio ?? 9999) || a.titulo.localeCompare(b.titulo, 'es', { numeric: true });
-
 /** Tapa del álbum en WebP de 600 px: la incrustada en el audio o una imagen de la carpeta. */
 export async function tapaDe(album, imagenes) {
   const convertir = (origen) => sharp(origen, { failOn: 'none' }).rotate().resize(600, 600, { fit: 'cover' }).webp({ quality: 80 }).toBuffer();
@@ -138,9 +130,3 @@ export async function tapaDe(album, imagenes) {
   }
   return null;
 }
-
-/** Quita los datos internos (rutas del disco, claves) antes de publicar. */
-export const paraPublicar = (album, { url, portada }) => ({
-  id: album.id, titulo: album.titulo, artista: album.artista, anio: album.anio, generos: album.generos, portada,
-  pistas: album.pistas.map((p) => ({ id: p.id, titulo: p.titulo, ...(p.artista ? { artista: p.artista } : {}), disco: p.disco, n: p.n, duracion: p.duracion, url: url(p) })),
-});
