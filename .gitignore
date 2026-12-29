@@ -1,0 +1,8 @@
+node_modules/
+.npm/
+.env
+.env.*
+!.env.example
+# Llevan enlaces firmados: los genera cada build
+sitio/data/catalog.json
+sitio/data/portadas/

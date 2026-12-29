@@ -1,0 +1,98 @@
+@import "tailwindcss" source(none);
+@source "../sitio/index.html";
+@source "../sitio/assets/js";
+
+@font-face { font-family: Yellowtail; src: url("../fuentes/yellowtail-400.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 400; src: url("../fuentes/barlow-400.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Barlow; font-weight: 600; src: url("../fuentes/barlow-600.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; src: url("../fuentes/barlow-condensed-600.woff2") format("woff2"); font-display: swap; }
+
+@theme {
+  --color-gabinete: #2b0d16;
+  --color-fondo: #1c070e;
+  --color-cereza: #c8102e;
+  --color-papel: #f7eed6;
+  --color-tinta: #2a1216;
+  --color-ambar: #ffb938;
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-condensada: "Barlow Condensed", Barlow, system-ui, sans-serif;
+  --font-marca: Yellowtail, cursive;
+}
+
+@layer base {
+  html { color-scheme: dark; background: var(--color-gabinete); -webkit-tap-highlight-color: transparent; }
+  button, a, input, select { touch-action: manipulation; }
+  button:not(:disabled), select { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-ambar); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .font-condensada { font-weight: 600; }
+  .icono { width: 1.5rem; height: 1.5rem; }
+  .campo { @apply h-11 rounded-md border border-papel/40 bg-fondo px-3 text-base text-papel placeholder:text-papel/70; }
+  .enlace-nav { @apply inline-flex items-center min-h-11 px-2 rounded-md hover:text-ambar; }
+  .enlace-nav[aria-current] { @apply text-ambar; }
+
+  .tapa { @apply relative grid place-items-center aspect-square overflow-hidden bg-cereza text-papel font-condensada; container-type: inline-size; }
+  .tapa > span { font-size: 50cqw; }
+  .tapa > img { @apply absolute inset-0 size-full object-cover; }
+
+  /* Tira de título, como las de papel de las rockolas */
+  .ficha { @apply flex flex-col h-full; }
+  .ficha .tapa { @apply rounded-t-md; }
+  .tira { @apply flex flex-col flex-1 bg-papel text-tinta px-2.5 py-2 rounded-b-md border-y-4 border-cereza transition-colors; }
+  .ficha:hover .tira, .ficha:focus-visible .tira { @apply bg-ambar; }
+  .tira-titulo { @apply font-condensada text-lg leading-tight line-clamp-2 break-words; }
+  .tira-artista { @apply truncate text-sm; }
+  .tira-pie { @apply mt-auto pt-1 text-sm text-tinta/75; }
+
+  .panel { @apply bg-papel text-tinta rounded-md border-y-4 border-cereza overflow-hidden; }
+  .panel :focus-visible { outline-color: var(--color-cereza); outline-offset: -3px; }
+  .fila { @apply flex items-center pr-1; }
+  .fila + .fila { @apply border-t border-cereza/30; }
+  .fila[aria-current] { @apply bg-ambar; }
+  .fila-tocar { @apply flex flex-1 min-w-0 items-center gap-3 text-left pl-3 pr-2 py-2 min-h-14; }
+  .fila-n { @apply w-7 shrink-0 text-center font-condensada text-lg text-cereza tabular-nums; }
+  .fila[aria-current] .fila-n { @apply text-tinta; }
+  @media (hover: hover) { .fila:not([aria-current]):hover { @apply bg-ambar/30; } }
+
+  .boton { @apply grid place-items-center size-11 shrink-0 rounded-full; }
+  .boton.hidden { display: none; }
+  @media (hover: hover) { .boton:hover { background: color-mix(in srgb, currentColor 14%, transparent); } }
+  .boton-g .icono { width: 2rem; height: 2rem; }
+  .boton-play, .boton-play:hover { @apply bg-ambar text-tinta; }
+  .boton-play-g { @apply size-18; }
+  .boton-play-g .icono { width: 2.25rem; height: 2.25rem; }
+  .boton[aria-pressed="true"]:not(.corazon) { @apply text-ambar; }
+  .boton[data-accion="azar"][aria-pressed="true"], .repetir[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+  .repetir { position: relative; }
+  .repetir.una::after { content: "1"; @apply absolute top-0 right-0 grid place-items-center size-4 rounded-full bg-ambar text-tinta text-xs font-semibold; }
+  .corazon[aria-pressed="true"] { @apply text-ambar; }
+  .corazon[aria-pressed="true"] path { fill: currentColor; }
+  .panel .corazon[aria-pressed="true"] { @apply text-cereza; }
+
+  .accion { @apply inline-flex items-center min-h-11 px-5 rounded-full bg-ambar text-tinta font-semibold hover:bg-papel; }
+  .accion-2 { @apply inline-flex items-center min-h-11 px-4 rounded-full border border-papel/50 font-semibold hover:border-ambar hover:text-ambar; }
+
+  .barra { @apply fixed inset-x-0 bottom-0 z-30 bg-fondo border-t-2 border-ambar; padding-bottom: env(safe-area-inset-bottom); }
+  .sin-volumen .volumen { display: none; }
+
+  .rango { --p: 0; appearance: none; background: transparent; height: 1.75rem; cursor: pointer; }
+  .rango::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--color-ambar), var(--color-ambar)) 0 / calc(var(--p) * 100%) 100% no-repeat color-mix(in srgb, var(--color-papel) 30%, transparent); }
+  .rango::-moz-range-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-papel) 30%, transparent); }
+  .rango::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--color-ambar); }
+  .rango::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--color-papel); }
+  .rango::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--color-papel); }
+
+  /* Frente de rockola: arco ámbar y cereza alrededor de la tapa */
+  .arco { @apply bg-ambar p-1.5 rounded-b-lg; border-top-left-radius: 50% 9rem; border-top-right-radius: 50% 9rem; }
+  .arco-2 { @apply bg-papel border-8 border-cereza rounded-b-md overflow-hidden; border-top-left-radius: 50% 8.6rem; border-top-right-radius: 50% 8.6rem; }
+
+  .aviso { @apply fixed inset-x-3 z-40 mx-auto max-w-xl flex items-center gap-2 bg-papel text-tinta rounded-md border-l-8 border-cereza pl-3 pr-1 py-1.5 shadow-lg; bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  .aviso-boton { @apply min-h-11 px-4 rounded-full bg-cereza text-white font-semibold shrink-0; }
+
+  .menu { @apply m-0 mt-auto w-full max-w-none sm:m-auto sm:max-w-sm bg-papel text-tinta rounded-t-xl sm:rounded-xl p-0 border-t-4 border-cereza; padding-bottom: env(safe-area-inset-bottom); }
+  .menu::backdrop { background: rgb(28 7 14 / .7); }
+  .menu-item { @apply block w-full min-h-13 px-4 text-left border-t border-cereza/25 hover:bg-ambar/40; }
+}

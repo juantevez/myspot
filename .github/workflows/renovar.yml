@@ -1,0 +1,17 @@
+# Los enlaces firmados duran 7 días: republicamos cada 3 para que nunca venzan.
+name: Renovar enlaces
+on:
+  schedule:
+    - cron: '17 9 */3 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  renovar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pedir un build a Amplify
+        env:
+          WEBHOOK: ${{ secrets.AMPLIFY_WEBHOOK }}
+        run: |
+          test -n "$WEBHOOK" || { echo "Falta el secreto AMPLIFY_WEBHOOK"; exit 1; }
+          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$WEBHOOK"

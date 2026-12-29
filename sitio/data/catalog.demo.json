@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "demo": true,
+  "expira": null,
+  "albumes": [
+    {
+      "id": "demo-monedas",
+      "titulo": "Monedas de colores",
+      "artista": "Los Cospeles",
+      "anio": 1958,
+      "generos": [
+        "Rock & Roll"
+      ],
+      "portada": "demo/demo-monedas.webp",
+      "pistas": [
+        {
+          "id": "demo-monedas-1",
+          "titulo": "Ficha en la ranura",
+          "disco": 1,
+          "n": 1,
+          "duracion": 20,
+          "url": "demo/demo-monedas-1.mp3"
+        },
+        {
+          "id": "demo-monedas-2",
+          "titulo": "Baile en la vereda",
+          "disco": 1,
+          "n": 2,
+          "duracion": 23,
+          "url": "demo/demo-monedas-2.mp3"
+        },
+        {
+          "id": "demo-monedas-3",
+          "titulo": "Cromo y neón",
+          "disco": 1,
+          "n": 3,
+          "duracion": 24,
+          "url": "demo/demo-monedas-3.mp3"
+        }
+      ]
+    },
+    {
+      "id": "demo-siesta",
+      "titulo": "Siesta larga",
+      "artista": "Dúo Persiana",
+      "anio": 1974,
+      "generos": [
+        "Instrumental"
+      ],
+      "portada": "demo/demo-siesta.webp",
+      "pistas": [
+        {
+          "id": "demo-siesta-1",
+          "titulo": "Ventilador de techo",
+          "disco": 1,
+          "n": 1,
+          "duracion": 24,
+          "url": "demo/demo-siesta-1.mp3"
+        },
+        {
+          "id": "demo-siesta-2",
+          "titulo": "Patio con sombra",
+          "disco": 1,
+          "n": 2,
+          "duracion": 22,
+          "url": "demo/demo-siesta-2.mp3"
+        }
+      ]
+    },
+    {
+      "id": "demo-fichines",
+      "titulo": "Fichines",
+      "artista": "Ocho Bits",
+      "anio": 1986,
+      "generos": [
+        "Electrónica",
+        "Instrumental"
+      ],
+      "portada": "demo/demo-fichines.webp",
+      "pistas": [
+        {
+          "id": "demo-fichines-1",
+          "titulo": "Nivel uno",
+          "disco": 1,
+          "n": 1,
+          "duracion": 24,
+          "url": "demo/demo-fichines-1.mp3"
+        },
+        {
+          "id": "demo-fichines-2",
+          "titulo": "Jefe final",
+          "disco": 1,
+          "n": 2,
+          "duracion": 22,
+          "url": "demo/demo-fichines-2.mp3"
+        }
+      ]
+    }
+  ]
+}
