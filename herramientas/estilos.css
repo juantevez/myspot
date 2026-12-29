@@ -90,26 +90,20 @@
   .marco, .marco-2, .chapa, .tecla { position: relative; clip-path: var(--forma); background: linear-gradient(#83898f, #2a2d31 45%, #08090a); }
   .marco::before, .marco-2::before, .chapa::before, .tecla::before { content: ""; position: absolute; inset: 2px; clip-path: var(--forma); background: var(--metal); }
   .equipo { @apply relative -mx-2 -mt-3 sm:mx-0 lg:mt-0; }
-  .equipo > .rotulo { @apply mb-1; }
-  .marco + .rotulo { @apply -mt-2.5 relative; }
   .marco { --forma: polygon(9% 0, 91% 0, 100% 8%, 100% 23%, 97.5% 26%, 97.5% 32%, 100% 35%, 100% 82%, 89% 100%, 11% 100%, 0 82%, 0 35%, 2.5% 32%, 2.5% 26%, 0 23%, 0 8%); --metal: linear-gradient(100deg, #34383d, #4a4f55 20%, #2b2e32 50%, #454a50 82%, #2c2f33); padding: 0 10% .75rem;
     /* La tapa cede lugar para que los botones entren en la pantalla del teléfono */
-    width: clamp(15rem, 100dvh - 29rem - env(safe-area-inset-top) - env(safe-area-inset-bottom), 100%); margin-inline: auto; }
+    width: clamp(15rem, 100dvh - 29rem - env(safe-area-inset-top) - env(safe-area-inset-bottom), 100%); margin: 0 auto .75rem; }
   .marco-2 { --forma: polygon(4% 0, 96% 0, 100% 3%, 100% 95%, 95% 100%, 5% 100%, 0 95%, 0 3%); --metal: #0b0c0d; margin: 0 -2%; padding: 8px 8px 6px; background: linear-gradient(#050505, #5b6066); }
   .visor { position: relative; }
   .visor-pie { @apply flex justify-between px-1 pt-1 uppercase text-papel/70; font-size: .625rem; letter-spacing: .04em; }
   .chapa { --forma: polygon(9% 0, 91% 0, 100% 50%, 91% 100%, 9% 100%, 0 50%); --metal: linear-gradient(#3b3f44, #1b1d20); @apply w-44 mx-auto text-center pt-2 pb-2.5; margin-bottom: -.375rem; z-index: 1; }
   .chapa span { @apply relative font-marca text-3xl leading-none; color: #ff4638; text-shadow: 0 1px 0 #5a0b06, 0 0 12px rgb(255 50 30 / .45); }
-  .rotulo { @apply flex w-fit uppercase text-papel/70 rounded-sm border border-black bg-gabinete; font-size: .625rem; line-height: 1; letter-spacing: .06em; box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
-  .rotulo span { padding: .3rem .45rem; }
-  .rotulo span + span { border-left: 1px solid #000; }
 
   .corazon-luz { width: 3.5rem; height: 3.5rem; border: 2px solid #4b5056; background: radial-gradient(#2d3034, #131416); box-shadow: 0 0 0 3px #0c0d0e; }
   .corazon-luz .icono { width: 1.9rem; height: 1.9rem; }
   .corazon-luz[aria-pressed="true"], .corazon-luz[aria-pressed="true"]:hover { color: #ffb199; border-color: #ff4a32; background: radial-gradient(#7a1a0e, #210806); box-shadow: 0 0 0 3px #0c0d0e, 0 0 18px 3px rgb(255 60 35 / .6); }
 
   .pantalla { @apply rounded-lg overflow-hidden; border: 3px solid #08090a; outline: 1px solid #5d6268; background: linear-gradient(115deg, #15181c, #050608 30% 72%, #101317); }
-  .pantalla .rotulo { position: absolute; border-width: 0 1px 1px 0; }
   .ecualizador { display: block; width: 100%; height: 7rem; filter: drop-shadow(0 0 5px rgb(40 130 255 / .5)); }
   .pantalla-pie { @apply px-2 py-1.5 border-t border-papel/15; background: #0a0b0d; }
   .pantalla .rango { height: 2.25rem; }

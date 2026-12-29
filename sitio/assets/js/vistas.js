@@ -103,24 +103,21 @@ export const barra = (p) => `<div class="barra"><div class="mx-auto max-w-7xl px
 
 export function sonando(p, proximos) {
   if (!p) return vacio('No suena nada', '<a href="#/" class="underline">Elegí un álbum</a> para empezar.');
-  const etiqueta = (n, t) => `<p class="rotulo" aria-hidden="true"><span>${n}</span><span>${t}</span></p>`;
   const cartel = ['ROCKOLA', 'TU MÚSICA SIN LÍMITES', `SUENA: ${p.titulo} • ${artistaDe(p)}`, ...(proximos.length ? [`SIGUE: ${proximos[0].pista.titulo} • ${artistaDe(proximos[0].pista)}`] : []), 'TUS FAVORITOS SIEMPRE SONANDO'].map((t) => `+++ ${esc(t)} `).join('');
   return `<div class="mx-auto max-w-md lg:max-w-none lg:grid lg:grid-cols-[27rem_1fr] lg:gap-12">
     <section aria-label="Suena ahora" class="equipo">
       <div class="marco"><p class="chapa" aria-hidden="true"><span>Rockola</span></p>
         <div class="marco-2"><div class="visor">${tapa(p.album, 'w-full')}<p class="visor-pie" aria-hidden="true"><span>Digital Servo System</span><span>Rockola • Reproductor</span></p></div></div></div>
-      ${etiqueta('01', 'Portada')}
       <div class="flex items-center gap-3 px-4 pb-2"><div class="min-w-0 flex-1"><h1 class="font-condensada text-3xl leading-tight line-clamp-2">${esc(p.titulo)}</h1>
         <p class="truncate text-lg leading-snug text-ambar">${esc(artistaDe(p))}</p><a href="#/album/${encodeURIComponent(p.album.id)}" class="block truncate text-papel/75 py-1 hover:text-papel">${esc(p.album.titulo)}</a></div>
         ${boton('favorito', 'corazon', 'Favorito', { clase: 'corazon corazon-luz', datos: `data-id="${esc(p.id)}"`, estado: false })}</div>
-      <div class="pantalla">${etiqueta('02', 'Ecualizador')}<canvas id="ecualizador" class="ecualizador" aria-hidden="true"></canvas>
+      <div class="pantalla"><canvas id="ecualizador" class="ecualizador" aria-hidden="true"></canvas>
         <div class="pantalla-pie">${avance()}</div></div>
       <div class="teclado">${boton('azar', 'azar', 'Aleatorio', { estado: false })}
         <div class="teclas">${[['anterior', 'anterior', 'Anterior'], ['alternar', 'play', 'Reproducir'], ['siguiente', 'siguiente', 'Siguiente']]
     .map(([a, i, t]) => `<button type="button" data-accion="${a}" class="tecla tecla-${a}" aria-label="${t}" title="${t}">${icono(i)}</button>`).join('')}</div>
         ${boton('repetir', 'repetir', 'Repetir', { clase: 'repetir', estado: false })}</div>
       ${volumen('flex mb-4 px-4')}
-      ${etiqueta('03', 'Publicidad')}
       <div class="cartel" aria-hidden="true"><div class="cartel-texto" style="--dura:${Math.round(cartel.length / 7)}s"><span>${cartel}</span><span>${cartel}</span></div></div></section>
     <section class="mt-8 lg:mt-0" aria-labelledby="t-cola"><div class="flex items-center justify-between mb-3"><h2 id="t-cola" class="font-condensada text-2xl">A continuación <span class="text-papel/75 text-lg">${proximos.length}</span></h2>
       ${proximos.length ? '<button type="button" data-accion="vaciar" class="accion-2">Vaciar</button>' : ''}</div>
