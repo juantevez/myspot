@@ -99,8 +99,14 @@ export class Reproductor extends EventTarget {
   }
   conectarBloqueo({ anterior, siguiente }) {
     if (!('mediaSession' in navigator)) return;
-    const acciones = { play: () => this.reproducir(), pause: () => this.pausar(), previoustrack: anterior, nexttrack: siguiente, seekto: (d) => this.irA(d.seekTime) };
-    for (const [a, fn] of Object.entries(acciones)) try { navigator.mediaSession.setActionHandler(a, fn); } catch { /* acción no soportada */ }
+    const acciones = { play: () => this.reproducir(), pause: () => this.pausar(), previoustrack: anterior, nexttrack: siguiente, seekto: (d) => this.irA(d.seekTime), seekbackward: null, seekforward: null };
+    // iOS ignora lo registrado antes de que suene algo y muestra ±10 s en vez de anterior/siguiente:
+    // registramos en cada arranque y dejamos esos dos botones sin acción
+    const registrar = () => {
+      for (const [a, fn] of Object.entries(acciones)) try { navigator.mediaSession.setActionHandler(a, fn); } catch { /* acción no soportada */ }
+    };
+    registrar();
+    this.audio.addEventListener('playing', registrar);
     const posicion = () => {
       navigator.mediaSession.playbackState = this.sonando ? 'playing' : 'paused';
       const { duration, currentTime, playbackRate } = this.audio;
