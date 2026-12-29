@@ -146,6 +146,12 @@ export const formLista = (titulo, valor = '') => `<form id="form-lista" class="p
 export const confirmarBorrado = (l) => `<div class="p-4"><p id="menu-titulo" class="font-semibold break-words">¿Borrar la lista "${esc(l.nombre)}"?</p><p class="mt-1">Los temas siguen en sus álbumes.</p>
   <div class="flex justify-end gap-2 mt-4"><button type="button" data-accion="menu-cerrar" class="min-h-11 px-4 font-semibold">Cancelar</button><button type="button" data-accion="lista-borrar-si" class="aviso-boton">Borrar lista</button></div></div>`;
 
+export const clave = (error = '') => `<form id="form-clave" class="mx-auto max-w-sm py-12"><h1 class="font-condensada text-2xl">Contraseña</h1>
+  <p class="mt-1 mb-4 text-papel/75">Se guarda en este dispositivo: la escribís una sola vez.</p>
+  <label><span class="sr-only">Contraseña</span><input name="clave" type="password" required autocomplete="current-password" enterkeyhint="go" aria-describedby="error-clave" class="campo w-full"></label>
+  <p id="error-clave" role="alert" class="min-h-7 mt-2 text-ambar">${esc(error)}</p>
+  <button class="accion">Entrar</button></form>`;
+
 export const menu = (p, esFavorito) => `<p id="menu-titulo" class="px-4 pt-4 pb-2 font-semibold truncate">${esc(p.titulo)}</p>
   ${[['menu-siguiente', 'Reproducir a continuación'], ['menu-final', 'Sumar al final de la cola'], ['menu-lista', 'Agregar a una lista'], ['menu-favorito', esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'], ['menu-album', 'Ir al álbum'], ['menu-cerrar', 'Cerrar']]
     .map(([a, t]) => `<button type="button" data-accion="${a}" data-id="${esc(p.id)}" class="menu-item">${t}</button>`).join('')}`;

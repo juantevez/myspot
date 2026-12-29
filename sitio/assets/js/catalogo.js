@@ -1,4 +1,6 @@
 // Carga del catálogo, vencimiento de enlaces y búsqueda.
+import { descifrar, ErrorClave } from './cifrado.js';
+
 const RUTA = './data/catalog.json';
 const RUTA_DEMO = './data/catalog.demo.json';
 const MARGEN = 5 * 60_000; // tratamos como vencido lo que vence en menos de 5 minutos
@@ -9,6 +11,8 @@ export class Catalogo {
   constructor({ forzarDemo = false } = {}) {
     this.forzarDemo = forzarDemo;
     this.demo = false;
+    this.clave = '';
+    this.pideClave = false;
     this.expira = null;
     this.albumes = [];
     this.pistas = new Map();
@@ -27,6 +31,10 @@ export class Catalogo {
       if (!r.ok) throw new Error(`El catálogo respondió ${r.status}`);
       datos = await r.json();
     }
+    if (datos.cifrado) {
+      try { datos = await descifrar(datos.cifrado, this.clave); } catch (e) { this.pideClave = e instanceof ErrorClave; throw e; }
+    }
+    this.pideClave = false;
     if (!Array.isArray(datos.albumes)) throw new Error('El catálogo no tiene el formato esperado');
     this.demo = Boolean(datos.demo);
     this.expira = datos.expira ? Date.parse(datos.expira) : null;

@@ -17,6 +17,7 @@ const filtro = { texto: '', genero: '', sinSencillos: leer('sinSencillos', false
 let listaActual = []; // ids de la vista abierta, en el orden en que se ven
 let fallasSeguidas = 0;
 let arrastrando = false;
+let abierto = false; // el catálogo cargó y, si está cifrado, la contraseña es correcta
 
 // ---------- Avisos ----------
 let relojAviso;
@@ -72,6 +73,7 @@ function colaCambio() {
 async function renovar() {
   avisar('Renovando el catálogo…', { fijo: true });
   const ok = await catalogo.renovar();
+  if (catalogo.pideClave) return location.reload(); // cambió la contraseña: al recargar se pide la nueva
   if (!ok) return avisar('El catálogo publicado sigue vencido o no se pudo bajar. Volvé a publicar el sitio en Amplify para firmar enlaces nuevos.', { fijo: true, accion: ['renovar', 'Probar de nuevo'] });
   cerrarAviso();
   reintentar();
@@ -172,6 +174,7 @@ function ruta() {
 const desplazamiento = new Map();
 let claveVista = null;
 function pintarVista({ conservar = false } = {}) {
+  if (!abierto) return;
   const { nombre, id } = ruta();
   const foco = conservar && document.activeElement?.closest?.('#vista [data-accion]');
   const marca = foco && { accion: foco.dataset.accion, n: foco.dataset.n, d: foco.dataset.d, id: foco.dataset.id };
@@ -373,8 +376,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- Arranque ----------
-try {
-  await catalogo.cargar();
+function empezar() {
+  abierto = true;
   const v = leer('volumen', { nivel: 1, mudo: false });
   rep.audio.volume = Math.min(1, Math.max(0, Number(v.nivel) || 0));
   rep.audio.muted = Boolean(v.mudo);
@@ -389,9 +392,34 @@ try {
   pintarBarra();
   pintarVista();
   if (catalogo.demo) avisar('Modo demo: música de muestra. Tu catálogo aparece cuando generes data/catalog.json.', { fijo: true });
-  else if (catalogo.vencido) avisar(...[MOTIVOS.vencido[0], { fijo: true, accion: MOTIVOS.vencido[1] }]);
-} catch (e) {
-  console.error(e);
-  vista.innerHTML = '';
-  avisar(`No se pudo cargar el catálogo. ${navigator.onLine ? e.message : 'No hay conexión a internet.'}`, { fijo: true, accion: ['recargar', 'Reintentar'] });
+  else if (catalogo.vencido) avisar(MOTIVOS.vencido[0], { fijo: true, accion: MOTIVOS.vencido[1] });
 }
+function pedirClave(error) {
+  $('#filtros').hidden = true;
+  vista.innerHTML = V.clave(error);
+  vista.querySelector('input').focus();
+}
+document.addEventListener('submit', async (e) => {
+  if (e.target.id !== 'form-clave') return;
+  e.preventDefault();
+  const boton = e.target.querySelector('button');
+  if (boton.disabled) return;
+  boton.disabled = true;
+  boton.textContent = 'Abriendo…';
+  catalogo.clave = new FormData(e.target).get('clave');
+  await arrancar();
+  if (abierto) guardar('clave', catalogo.clave);
+});
+async function arrancar() {
+  try {
+    await catalogo.cargar();
+    empezar();
+  } catch (e) {
+    if (catalogo.pideClave) return pedirClave(catalogo.clave ? 'Esa contraseña no es correcta.' : '');
+    console.error(e);
+    vista.innerHTML = '';
+    avisar(`No se pudo cargar el catálogo. ${navigator.onLine ? e.message : 'No hay conexión a internet.'}`, { fijo: true, accion: ['recargar', 'Reintentar'] });
+  }
+}
+catalogo.clave = leer('clave', '');
+await arrancar();

@@ -41,8 +41,7 @@ Esto es para la versión nueva de Amplify (direcciones `*.amplify.app`). No usa 
    | Build command | `npm run build` |
    | Output directory | `sitio` |
 
-2. **Antes de cargar las claves**, cerrá el sitio en Settings > Access control: elegí Team (IAM Identity Center) y activalo en `production` para todos los deploys. Sin eso, cualquiera con la dirección puede bajar toda la música.
-3. Cargá como variables de entorno `S4_ENDPOINT`, `S4_REGION`, `S4_BUCKET`, `S4_ACCESS_KEY` y `S4_SECRET_KEY` (la de solo lectura), y volvé a publicar. Sin claves, el sitio sale en modo demo.
+2. Cargá como variables de entorno `S4_ENDPOINT`, `S4_REGION`, `S4_BUCKET`, `S4_ACCESS_KEY` y `S4_SECRET_KEY` (la de solo lectura), y `ROCKOLA_PASSWORD`. Volvé a publicar. Sin claves de S4, el sitio sale en modo demo; con claves y sin contraseña, el build falla a propósito.
 
 Cada push a `main` publica el sitio.
 
@@ -56,7 +55,16 @@ Publica de nuevo para que aparezcan los álbumes. También sirve el botón "Run 
 
 Los enlaces firmados duran 7 días como máximo. `.github/workflows/renovar.yml` hace un commit vacío en `main` cada 3 días, y ese push publica el sitio con enlaces nuevos. Por eso conviene hacer `git pull` antes de trabajar en el código.
 
+## Contraseña
+
+El sitio es público, pero `catalog.json` se publica cifrado (PBKDF2 y AES-GCM) con `ROCKOLA_PASSWORD`. La app la pide una vez por dispositivo y la guarda en `localStorage`. La página y las tapas quedan a la vista; los temas y sus enlaces, no.
+
+- El archivo cifrado se puede descargar y atacar sin límite de intentos: usá una frase larga, de 5 o 6 palabras al azar.
+- Para cambiarla, cambiá la variable y volvé a publicar. Quien tenga un catálogo anterior conserva sus enlaces hasta que venzan; para cortarlos ya, reemplazá la clave de S4.
+
 ## Formato de `catalog.json`
+
+Este es el contenido una vez descifrado. La app también acepta el archivo sin cifrar.
 
 ```json
 {
