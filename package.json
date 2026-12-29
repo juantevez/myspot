@@ -6,7 +6,7 @@
     "node": ">=20.12"
   },
   "scripts": {
-    "build": "npm run css && npm run catalogo",
+    "build": "npm run css && npm run catalogo && node herramientas/versionar.mjs",
     "css": "tailwindcss -i herramientas/estilos.css -o sitio/assets/css/app.css --minify",
     "demo": "node herramientas/demo.mjs",
     "ver": "node herramientas/servir.mjs",

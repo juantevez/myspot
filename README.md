@@ -45,6 +45,8 @@ Esto es para la versión nueva de Amplify (direcciones `*.amplify.app`). No usa 
 
 Cada push a `main` publica el sitio.
 
+`npm run build` es para Amplify: le pone nombres nuevos a los archivos para que el CDN no sirva copias viejas, y modifica `sitio/index.html`. En tu máquina usá `npm run ver` o `npm run local`.
+
 ### Después de subir música
 
     gh workflow run renovar.yml

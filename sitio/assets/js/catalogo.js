@@ -1,7 +1,14 @@
 // Carga del catálogo, vencimiento de enlaces y búsqueda.
 import { descifrar, ErrorClave } from './cifrado.js';
 
-const RUTA = './data/catalog.json';
+const RUTA = './data/catalog.json'; // en producción, index.html apunta a un nombre distinto en cada deploy
+const rutaInicial = () => globalThis.document?.querySelector('meta[name="catalogo"]')?.content || RUTA;
+/** Nombre del catálogo en el index.html publicado ahora, que puede ser más nuevo que esta página. */
+async function rutaVigente() {
+  const r = await fetch('./', { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`El sitio respondió ${r.status}`);
+  return /name="catalogo" content="([^"]+)"/.exec(await r.text())?.[1] ?? RUTA;
+}
 const RUTA_DEMO = './data/catalog.demo.json';
 const MARGEN = 5 * 60_000; // tratamos como vencido lo que vence en menos de 5 minutos
 
@@ -19,12 +26,18 @@ export class Catalogo {
   }
 
   /** Baja el catálogo. Solo cae en la demo si catalog.json no existe; cualquier otra falla se informa. */
-  async cargar() {
+  async cargar({ buscarNuevo = false } = {}) {
     let datos;
     if (!this.forzarDemo) {
-      const r = await fetch(RUTA, { cache: 'no-cache' });
+      let ruta = buscarNuevo ? await rutaVigente() : rutaInicial();
+      let r = await fetch(ruta, { cache: 'no-cache' });
+      if (r.status === 404 && !buscarNuevo) {
+        // La página puede ser una copia vieja del teléfono: miramos cuál es el catálogo actual
+        ruta = await rutaVigente();
+        r = await fetch(ruta, { cache: 'no-cache' });
+      }
       if (r.ok) datos = await r.json();
-      else if (r.status !== 404) throw new Error(`El catálogo respondió ${r.status}`);
+      else if (r.status !== 404 || ruta !== RUTA) throw new Error(`El catálogo respondió ${r.status}`);
     }
     if (!datos) {
       const r = await fetch(RUTA_DEMO, { cache: 'no-cache' });
@@ -52,7 +65,7 @@ export class Catalogo {
 
   /** Vuelve a bajar el catálogo. Si falla, queda el que había. Las llamadas simultáneas comparten pedido. */
   renovar() {
-    this.pedido ??= this.cargar().then(() => !this.vencido, () => false).finally(() => { this.pedido = null; });
+    this.pedido ??= this.cargar({ buscarNuevo: true }).then(() => !this.vencido, () => false).finally(() => { this.pedido = null; });
     return this.pedido;
   }
 
