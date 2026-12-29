@@ -4,6 +4,7 @@ import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
+import { analizar } from './espectro.mjs';
 
 const HZ = 22050;
 const nota = (m) => 440 * 2 ** ((m - 69) / 12);
@@ -63,8 +64,9 @@ for (const [i, { c, temas, ...a }] of ALBUMES.entries()) {
   for (const p of pistas) {
     await writeFile(`${tmp}/${p.id}.wav`, p.wav);
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${tmp}/${p.id}.wav`, '-b:a', '64k', `sitio/demo/${p.id}.mp3`]);
+    await writeFile(`sitio/demo/${p.id}.bin`, await analizar(`sitio/demo/${p.id}.mp3`));
   }
-  albumes.push({ ...a, portada: `demo/${a.id}.webp`, pistas: pistas.map(({ id, titulo, n, duracion }) => ({ id, titulo, disco: 1, n, duracion, url: `demo/${id}.mp3` })) });
+  albumes.push({ ...a, portada: `demo/${a.id}.webp`, pistas: pistas.map(({ id, titulo, n, duracion }) => ({ id, titulo, disco: 1, n, duracion, url: `demo/${id}.mp3`, espectro: `demo/${id}.bin` })) });
 }
 await rm(tmp, { recursive: true });
 await writeFile('sitio/data/catalog.demo.json', JSON.stringify({ version: 1, demo: true, expira: null, albumes }, null, 2));
@@ -72,6 +74,6 @@ await writeFile('sitio/data/catalog.demo.json', JSON.stringify({ version: 1, dem
 const icono = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2b0d16"/><path d="M116 416V236a140 140 0 0 1 280 0v180z" fill="#ffb938"/><path d="M144 416V236a112 112 0 0 1 224 0v180z" fill="#c8102e"/><path d="M170 416V236a86 86 0 0 1 172 0v180z" fill="#f7eed6"/><path d="M222 206v110a30 26 0 1 0 18 24v-84l60-14v54a30 26 0 1 0 18 24V184z" fill="#2b0d16"/></svg>`);
 await writeFile('sitio/assets/icono.svg', icono);
 for (const t of [180, 192, 512]) await sharp(icono).resize(t).png().toFile(`sitio/assets/icono-${t}.png`);
-for (const [f, p] of [['yellowtail', 400], ['barlow', 400], ['barlow', 600], ['barlow-condensed', 600]])
+for (const [f, p] of [['yellowtail', 400], ['barlow', 400], ['barlow', 600], ['barlow-condensed', 600], ['vt323', 400]])
   await cp(`node_modules/@fontsource/${f}/files/${f}-latin-${p}-normal.woff2`, `sitio/assets/fuentes/${f}-${p}.woff2`);
 console.log('Demo, íconos y fuentes listos.');

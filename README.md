@@ -53,6 +53,11 @@ Cada push a `main` publica el sitio.
 
 Publica de nuevo para que aparezcan los álbumes. También sirve el botón "Run workflow" en la pestaña Actions de GitHub.
 
+### Ecualizador
+`npm run subir` analiza cada tema en tu compu (necesita `ffmpeg`) y guarda en `espectros/` cuánto suena cada banda, 15 veces por segundo. El reproductor lo dibuja siguiendo la música. No se analiza en vivo porque en iPhone eso puede cortar el audio con la pantalla bloqueada.
+
+Para los temas subidos antes de que existiera el ecualizador: `npm run espectros`, y después republicar. Un tema sin estos datos suena igual, con el ecualizador apagado.
+
 ### Renovación de enlaces
 
 Los enlaces firmados duran 7 días como máximo. `.github/workflows/renovar.yml` hace un commit vacío en `main` cada 3 días, y ese push publica el sitio con enlaces nuevos. Por eso conviene hacer `git pull` antes de trabajar en el código.

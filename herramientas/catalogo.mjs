@@ -1,6 +1,7 @@
 // Genera sitio/data/catalog.json con URLs firmadas. Lo corre Amplify en cada build.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { enParalelo, paraPublicar, porArtista } from './comun.mjs';
+import { claveEspectro } from './espectro.mjs';
 import { crearS4, explicar, sinConfigurar } from './s4.mjs';
 import { cifrar, normalizarClave } from '../sitio/assets/js/cifrado.js';
 
@@ -17,8 +18,8 @@ try {
   if (clave.length < 16) throw new Error('ROCKOLA_PASSWORD falta o tiene menos de 16 caracteres. Usá una frase larga.');
   const segundos = Math.round(dias * 86400);
   const s4 = crearS4();
-  const [fichas, audio] = await Promise.all([s4.listar('albumes/'), s4.listar('audio/')]);
-  const existe = new Set(audio.map((x) => x.clave));
+  const [fichas, audio, espectros] = await Promise.all(['albumes/', 'audio/', 'espectros/'].map((x) => s4.listar(x)));
+  const existe = new Set([...audio, ...espectros].map((x) => x.clave));
   await mkdir(`${DATOS}/portadas`, { recursive: true });
 
   const ahora = new Date();
@@ -36,8 +37,9 @@ try {
       const tapa = await s4.bajar(`portadas/${id}.webp`).catch(() => null);
       if (tapa) { await writeFile(`${DATOS}/portadas/${id}.webp`, tapa); portada = `data/portadas/${id}.webp`; }
     }
-    const urls = new Map(await Promise.all(pistas.map(async (p) => [p.id, await s4.firmar(p.clave, segundos, ahora)])));
-    albumes.push(paraPublicar({ ...a, id, pistas }, { portada, url: (p) => urls.get(p.id) }));
+    const firmar = async (claveDe) => new Map(await Promise.all(pistas.filter((p) => existe.has(claveDe(p))).map(async (p) => [p.id, await s4.firmar(claveDe(p), segundos, ahora)])));
+    const [urls, dibujos] = [await firmar((p) => p.clave), await firmar((p) => claveEspectro(p.clave))];
+    albumes.push(paraPublicar({ ...a, id, pistas }, { portada, url: (p) => urls.get(p.id), espectro: (p) => dibujos.get(p.id) }));
   });
   albumes.sort(porArtista);
   const expira = new Date(ahora.getTime() + segundos * 1000);

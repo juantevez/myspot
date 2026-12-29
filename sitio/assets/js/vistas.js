@@ -37,8 +37,8 @@ const fila = (p, k, { favoritos, numero = false, conArtista }) => `<li class="fi
   <button type="button" data-accion="tocar" data-k="${k}" class="fila-tocar">
     ${numero ? `<span class="fila-n">${p.n || k + 1}</span>` : tapa(p.album, 'w-11 shrink-0')}
     <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(p.titulo)}</span>
-    ${conArtista ? `<span class="block truncate text-sm text-tinta/75">${esc(artistaDe(p))}</span>` : ''}</span>
-    <span class="tabular-nums text-sm text-tinta/75">${p.duracion ? reloj(p.duracion) : ''}</span>
+    ${conArtista ? `<span class="block truncate text-sm text-papel/70">${esc(artistaDe(p))}</span>` : ''}</span>
+    <span class="tabular-nums text-sm text-papel/70">${p.duracion ? reloj(p.duracion) : ''}</span>
   </button>
   ${boton('favorito', 'corazon', `Favorito: ${p.titulo}`, { clase: 'corazon hidden sm:grid', datos: `data-id="${esc(p.id)}"`, estado: favoritos.has(p.id) })}
   ${boton('menu', 'mas', `Más opciones: ${p.titulo}`, { datos: `data-id="${esc(p.id)}"` })}</li>`;
@@ -82,12 +82,12 @@ export const favoritos = (pistas, o) => `<div class="flex items-center justify-b
   ${pistas.length ? '<button type="button" data-accion="mezclar" class="accion">Mezclar</button>' : ''}</div>
   ${pistas.length ? lista(pistas, { ...o, conArtista: true }) : vacio('Sin favoritos por ahora', 'Tocá el corazón mientras suena un tema para guardarlo acá.')}`;
 
-const controles = (grande) => `<div class="flex items-center justify-center ${grande ? 'gap-2 sm:gap-4' : 'gap-1'}">
-  ${boton('azar', 'azar', 'Aleatorio', { clase: grande ? '' : 'hidden md:grid', estado: false })}
-  ${boton('anterior', 'anterior', 'Anterior', { clase: grande ? 'boton-g' : 'hidden sm:grid' })}
-  ${boton('alternar', 'play', 'Reproducir', { clase: `boton-play ${grande ? 'boton-play-g' : ''}` })}
-  ${boton('siguiente', 'siguiente', 'Siguiente', { clase: grande ? 'boton-g' : '' })}
-  ${boton('repetir', 'repetir', 'Repetir', { clase: `repetir ${grande ? '' : 'hidden md:grid'}`, estado: false })}</div>`;
+const controles = () => `<div class="flex items-center justify-center gap-1">
+  ${boton('azar', 'azar', 'Aleatorio', { clase: 'hidden md:grid', estado: false })}
+  ${boton('anterior', 'anterior', 'Anterior', { clase: 'hidden sm:grid' })}
+  ${boton('alternar', 'play', 'Reproducir', { clase: 'boton-play' })}
+  ${boton('siguiente', 'siguiente', 'Siguiente')}
+  ${boton('repetir', 'repetir', 'Repetir', { clase: 'repetir hidden md:grid', estado: false })}</div>`;
 const avance = () => `<div class="flex items-center gap-3 text-sm tabular-nums"><span data-ver="tiempo" class="w-11 text-right">0:00</span>
   <input type="range" data-rango="avance" min="0" max="1" step="1" value="0" aria-label="Posición en el tema" class="rango flex-1 min-w-0"><span data-ver="duracion" class="w-11">0:00</span></div>`;
 const volumen = (clase = '') => `<div class="volumen items-center gap-2 ${clase}">${boton('mudo', 'volumen', 'Silenciar', { estado: false })}
@@ -96,23 +96,36 @@ const volumen = (clase = '') => `<div class="volumen items-center gap-2 ${clase}
 export const barra = (p) => `<div class="barra"><div class="mx-auto max-w-7xl px-3 sm:px-4 py-2 grid grid-cols-[1fr_auto] md:grid-cols-[1fr_minmax(18rem,2fr)_1fr] items-center gap-3">
     <a href="#/sonando" class="flex items-center gap-3 min-w-0" aria-label="Ver lo que suena: ${esc(p.titulo)}">${tapa(p.album, 'w-12 shrink-0')}
       <span class="min-w-0"><span class="block truncate font-semibold">${esc(p.titulo)}</span><span class="block truncate text-sm text-papel/75">${esc(artistaDe(p))}</span></span></a>
-    <div>${controles(false)}<div class="hidden md:block">${avance()}</div></div>
+    <div>${controles()}<div class="hidden md:block">${avance()}</div></div>
     <div class="hidden md:flex items-center justify-end gap-1">${boton('favorito', 'corazon', 'Favorito', { clase: 'corazon', datos: `data-id="${esc(p.id)}"`, estado: false })}
       ${volumen('flex w-40')}<a href="#/sonando" class="boton" aria-label="Ver la cola" title="Ver la cola">${icono('cola')}</a></div>
   </div><div class="md:hidden h-1 bg-papel/20"><div data-ver="linea" class="h-full bg-ambar origin-left" style="transform:scaleX(0)"></div></div></div>`;
 
 export function sonando(p, proximos) {
   if (!p) return vacio('No suena nada', '<a href="#/" class="underline">Elegí un álbum</a> para empezar.');
-  return `<div class="mx-auto max-w-md lg:max-w-none lg:grid lg:grid-cols-[26rem_1fr] lg:gap-12">
-    <section aria-label="Suena ahora"><div class="arco"><div class="arco-2"><p class="font-marca text-3xl text-cereza text-center pt-7 pb-3" aria-hidden="true">Rockola</p>${tapa(p.album, 'w-full')}</div></div>
-      <div class="flex items-center gap-3 mt-4"><div class="min-w-0 flex-1"><h1 class="font-condensada text-2xl leading-tight line-clamp-2">${esc(p.titulo)}</h1>
-        <p class="truncate text-ambar">${esc(artistaDe(p))}</p><a href="#/album/${encodeURIComponent(p.album.id)}" class="block truncate text-sm text-papel/75 underline underline-offset-2 py-1">${esc(p.album.titulo)}</a></div>
-        ${boton('favorito', 'corazon', 'Favorito', { clase: 'corazon', datos: `data-id="${esc(p.id)}"`, estado: false })}</div>
-      <div class="mt-3">${avance()}</div><div class="mt-3">${controles(true)}</div>${volumen('flex mt-3')}</section>
+  const etiqueta = (n, t) => `<p class="rotulo" aria-hidden="true"><span>${n}</span><span>${t}</span></p>`;
+  const cartel = ['ROCKOLA', 'TU MÚSICA SIN LÍMITES', `SUENA: ${p.titulo} • ${artistaDe(p)}`, ...(proximos.length ? [`SIGUE: ${proximos[0].pista.titulo} • ${artistaDe(proximos[0].pista)}`] : []), 'TUS FAVORITOS SIEMPRE SONANDO'].map((t) => `+++ ${esc(t)} `).join('');
+  return `<div class="mx-auto max-w-md lg:max-w-none lg:grid lg:grid-cols-[27rem_1fr] lg:gap-12">
+    <section aria-label="Suena ahora" class="equipo">
+      <div class="marco"><p class="chapa" aria-hidden="true"><span>Rockola</span></p>
+        <div class="marco-2"><div class="visor">${tapa(p.album, 'w-full')}<p class="visor-pie" aria-hidden="true"><span>Digital Servo System</span><span>Rockola • Reproductor</span></p></div></div></div>
+      ${etiqueta('01', 'Portada')}
+      <div class="flex items-center gap-3 px-4 pb-2"><div class="min-w-0 flex-1"><h1 class="font-condensada text-3xl leading-tight line-clamp-2">${esc(p.titulo)}</h1>
+        <p class="truncate text-lg leading-snug text-ambar">${esc(artistaDe(p))}</p><a href="#/album/${encodeURIComponent(p.album.id)}" class="block truncate text-papel/75 py-1 hover:text-papel">${esc(p.album.titulo)}</a></div>
+        ${boton('favorito', 'corazon', 'Favorito', { clase: 'corazon corazon-luz', datos: `data-id="${esc(p.id)}"`, estado: false })}</div>
+      <div class="pantalla">${etiqueta('02', 'Ecualizador')}<canvas id="ecualizador" class="ecualizador" aria-hidden="true"></canvas>
+        <div class="pantalla-pie">${avance()}</div></div>
+      <div class="teclado">${boton('azar', 'azar', 'Aleatorio', { estado: false })}
+        <div class="teclas">${[['anterior', 'anterior', 'Anterior'], ['alternar', 'play', 'Reproducir'], ['siguiente', 'siguiente', 'Siguiente']]
+    .map(([a, i, t]) => `<button type="button" data-accion="${a}" class="tecla tecla-${a}" aria-label="${t}" title="${t}">${icono(i)}</button>`).join('')}</div>
+        ${boton('repetir', 'repetir', 'Repetir', { clase: 'repetir', estado: false })}</div>
+      ${volumen('flex mb-4 px-4')}
+      ${etiqueta('03', 'Publicidad')}
+      <div class="cartel" aria-hidden="true"><div class="cartel-texto" style="--dura:${Math.round(cartel.length / 7)}s"><span>${cartel}</span><span>${cartel}</span></div></div></section>
     <section class="mt-8 lg:mt-0" aria-labelledby="t-cola"><div class="flex items-center justify-between mb-3"><h2 id="t-cola" class="font-condensada text-2xl">A continuación <span class="text-papel/75 text-lg">${proximos.length}</span></h2>
       ${proximos.length ? '<button type="button" data-accion="vaciar" class="accion-2">Vaciar</button>' : ''}</div>
       ${proximos.length ? `<ol class="panel">${proximos.slice(0, 100).map(({ n, pista: q }, k) => `<li class="fila"><button type="button" data-accion="saltar" data-n="${n}" class="fila-tocar">
-        <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(q.titulo)}</span><span class="block truncate text-sm text-tinta/75">${esc(artistaDe(q))}</span></span></button>
+        <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(q.titulo)}</span><span class="block truncate text-sm text-papel/70">${esc(artistaDe(q))}</span></span></button>
         ${k ? boton('mover', 'subir', `Subir: ${q.titulo}`, { datos: `data-n="${n}" data-d="-1"` }) : ''}
         ${k < proximos.length - 1 ? boton('mover', 'bajar', `Bajar: ${q.titulo}`, { clase: 'hidden sm:grid', datos: `data-n="${n}" data-d="1"` }) : ''}
         ${boton('quitar', 'quitar', `Quitar de la cola: ${q.titulo}`, { datos: `data-n="${n}"` })}</li>`).join('')}</ol>${proximos.length > 100 ? `<p class="mt-2 text-papel/75">Y ${proximos.length - 100} más.</p>` : ''}`
@@ -121,7 +134,7 @@ export function sonando(p, proximos) {
 
 export const listas = (xs) => `<div class="flex items-center justify-between gap-3 mb-4"><h1 class="font-condensada text-2xl">Listas <span class="text-papel/75 text-lg">${xs.length}</span></h1>
   <button type="button" data-accion="lista-nueva" class="accion">Nueva lista</button></div>
-  ${xs.length ? `<ul class="panel">${xs.map((l) => `<li class="fila"><a href="#/lista/${encodeURIComponent(l.id)}" class="fila-tocar"><span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(l.nombre)}</span><span class="block text-sm text-tinta/75">${temas(l.pistas.length)}</span></span></a></li>`).join('')}</ul>`
+  ${xs.length ? `<ul class="panel">${xs.map((l) => `<li class="fila"><a href="#/lista/${encodeURIComponent(l.id)}" class="fila-tocar"><span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(l.nombre)}</span><span class="block text-sm text-papel/70">${temas(l.pistas.length)}</span></span></a></li>`).join('')}</ul>`
     : vacio('Todavía no hay listas', 'Creá una acá, o tocá los tres puntos de un tema y elegí "Agregar a una lista".')}`;
 
 export const lista1 = (l, pistas) => `<h1 class="font-condensada text-2xl break-words">${esc(l.nombre)}</h1>
@@ -129,7 +142,7 @@ export const lista1 = (l, pistas) => `<h1 class="font-condensada text-2xl break-
   <div class="flex flex-wrap gap-2 mb-4">${pistas.length ? '<button type="button" data-accion="tocar" data-k="0" class="accion">Reproducir</button><button type="button" data-accion="mezclar" class="accion-2">Mezclar</button>' : ''}
     <button type="button" data-accion="lista-renombrar" class="accion-2">Cambiar nombre</button><button type="button" data-accion="lista-borrar" class="accion-2">Borrar lista</button></div>
   ${pistas.length ? `<ol class="panel">${pistas.map((p, k) => `<li class="fila" data-pista="${esc(p.id)}"><button type="button" data-accion="tocar" data-k="${k}" class="fila-tocar">
-    <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(p.titulo)}</span><span class="block truncate text-sm text-tinta/75">${esc(artistaDe(p))}</span></span></button>
+    <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(p.titulo)}</span><span class="block truncate text-sm text-papel/70">${esc(artistaDe(p))}</span></span></button>
     ${k ? boton('lista-subir', 'subir', `Subir: ${p.titulo}`, { datos: `data-id="${esc(p.id)}" data-otra="${esc(pistas[k - 1].id)}"` }) : ''}
     ${boton('lista-quitar', 'quitar', `Quitar de la lista: ${p.titulo}`, { datos: `data-id="${esc(p.id)}"` })}</li>`).join('')}</ol>`
     : vacio('Lista vacía', 'Tocá los tres puntos de un tema y elegí "Agregar a una lista".')}`;

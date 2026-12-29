@@ -5,6 +5,7 @@ import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { networkInterfaces } from 'node:os';
 import path from 'node:path';
+import { analizar } from './espectro.mjs';
 import { leerBiblioteca, paraPublicar, tapaDe } from './biblioteca.mjs';
 
 const T = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4' };
@@ -22,10 +23,10 @@ if (carpeta) {
   const { albumes, imagenes } = await leerBiblioteca(carpeta, { avisar: (m) => console.warn(`⚠ ${m}`) });
   const archivos = new Map(albumes.flatMap((a) => a.pistas.map((p) => [`${p.id}${path.extname(p.archivo).toLowerCase()}`, p.archivo])));
   local = {
-    archivos, imagenes, albumes: new Map(albumes.map((a) => [a.id, a])), tapas: new Map(),
+    archivos, imagenes, albumes: new Map(albumes.map((a) => [a.id, a])), tapas: new Map(), espectros: new Map(),
     catalogo: JSON.stringify({
       version: 1, generado: new Date().toISOString(), expira: null,
-      albumes: albumes.map((a) => paraPublicar(a, { portada: `data/portadas/${a.id}.webp`, url: (p) => `musica/${p.id}${path.extname(p.archivo).toLowerCase()}` })),
+      albumes: albumes.map((a) => paraPublicar(a, { portada: `data/portadas/${a.id}.webp`, url: (p) => `musica/${p.id}${path.extname(p.archivo).toLowerCase()}`, espectro: (p) => `espectros/${p.id}${path.extname(p.archivo).toLowerCase()}` })),
     }),
   };
   console.log(`${albumes.length} álbumes, ${archivos.size} temas.`);
@@ -56,6 +57,11 @@ createServer(async (req, res) => {
     if (local) {
       if (ruta === '/data/catalog.json') return res.writeHead(200, { 'Content-Type': T['.json'] }).end(local.catalogo);
       if (ruta.startsWith('/musica/')) return await enviar(req, res, local.archivos.get(ruta.slice(8)) ?? '');
+      const tema = ruta.startsWith('/espectros/') && local.archivos.get(ruta.slice(11));
+      if (tema) {
+        if (!local.espectros.has(tema)) local.espectros.set(tema, analizar(tema));
+        return res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(await local.espectros.get(tema));
+      }
       const album = local.albumes.get(/^\/data\/portadas\/(.+)\.webp$/.exec(ruta)?.[1]);
       if (album) {
         if (!local.tapas.has(album.id)) local.tapas.set(album.id, tapaDe(album, local.imagenes));

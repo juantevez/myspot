@@ -12,6 +12,7 @@
     "ver": "node herramientas/servir.mjs",
     "local": "node herramientas/servir.mjs",
     "subir": "node herramientas/subir.mjs",
+    "espectros": "node herramientas/espectros.mjs",
     "catalogo": "node herramientas/catalogo.mjs",
     "probar": "node herramientas/probar.mjs",
     "test": "node --test herramientas/test/"
@@ -25,6 +26,7 @@
   "devDependencies": {
     "@fontsource/barlow": "^6.0.1",
     "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/vt323": "^6.0.1",
     "@fontsource/yellowtail": "^6.0.0",
     "@tailwindcss/cli": "^4.3.5",
     "tailwindcss": "^4.3.5"

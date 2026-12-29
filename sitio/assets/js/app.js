@@ -1,6 +1,7 @@
 import { leer, guardar } from './almacen.js';
 import { Catalogo } from './catalogo.js';
 import { Cola } from './cola.js';
+import { Ecualizador } from './ecualizador.js';
 import { Reproductor } from './reproductor.js';
 import * as L from './listas.js';
 import * as V from './vistas.js';
@@ -11,6 +12,7 @@ const vista = $('#vista'), barra = $('#barra'), zonaAviso = $('#aviso'), dialogo
 const catalogo = new Catalogo({ forzarDemo: new URLSearchParams(location.search).has('demo') });
 const cola = new Cola();
 const rep = new Reproductor(catalogo);
+const ecualizador = new Ecualizador(rep);
 const favoritos = new Set(leer('favoritos', []));
 let listas = L.validar(leer('listas', []));
 const filtro = { texto: '', genero: '', sinSencillos: leer('sinSencillos', false) };
@@ -210,6 +212,7 @@ function pintarVista({ conservar = false } = {}) {
     html = V.inicio(r, { filtro, favoritos, catalogoVacio: !catalogo.albumes.length });
   }
   vista.innerHTML = html;
+  ecualizador.montar($('#ecualizador'));
   document.title = titulo;
   barra.hidden = nombre === 'sonando' || !rep.pista;
   $('#filtros').hidden = nombre === 'sonando';
