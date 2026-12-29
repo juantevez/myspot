@@ -1,17 +1,23 @@
-# Los enlaces firmados duran 7 días: republicamos cada 3 para que nunca venzan.
+# Los enlaces firmados duran 7 días. Cada 3, un commit vacío hace que Amplify publique de nuevo con enlaces frescos.
+# También se puede correr a mano después de subir música: gh workflow run renovar.yml
 name: Renovar enlaces
 on:
   schedule:
     - cron: '17 9 */3 * *'
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: write
+concurrency: renovar
 jobs:
   renovar:
     runs-on: ubuntu-latest
     steps:
-      - name: Pedir un build a Amplify
-        env:
-          WEBHOOK: ${{ secrets.AMPLIFY_WEBHOOK }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Commit vacío
         run: |
-          test -n "$WEBHOOK" || { echo "Falta el secreto AMPLIFY_WEBHOOK"; exit 1; }
-          curl -fsS -X POST -H 'Content-Type: application/json' -d '{}' "$WEBHOOK"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m 'Renovar enlaces de la música'
+          git push origin HEAD:main

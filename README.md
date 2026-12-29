@@ -30,14 +30,31 @@ Si se corta, repetí el comando: saltea lo que ya está.
 
 ## Publicar en Amplify
 
-1. Subí el proyecto a un repositorio **privado** de GitHub y conectalo en Amplify Hosting. Toma `amplify.yml` solo.
-2. **Antes de cargar las claves**, activá la contraseña en Hosting > Access control. Sin ella, cualquiera que encuentre la dirección puede bajar toda la música.
+Esto es para la versión nueva de Amplify (direcciones `*.amplify.app`). No usa `amplify.yml`: se configura en la consola.
+
+1. Conectá el repositorio de GitHub, rama `main`:
+
+   | Campo | Valor |
+   |---|---|
+   | Root directory | vacío |
+   | Install command | `npm ci` |
+   | Build command | `npm run build` |
+   | Output directory | `sitio` |
+
+2. **Antes de cargar las claves**, cerrá el sitio en Settings > Access control: elegí Team (IAM Identity Center) y activalo en `production` para todos los deploys. Sin eso, cualquiera con la dirección puede bajar toda la música.
 3. Cargá como variables de entorno `S4_ENDPOINT`, `S4_REGION`, `S4_BUCKET`, `S4_ACCESS_KEY` y `S4_SECRET_KEY` (la de solo lectura), y volvé a publicar. Sin claves, el sitio sale en modo demo.
-4. Creá un webhook de build. Pegá su URL en `AMPLIFY_WEBHOOK` de tu `.env` y como secreto `AMPLIFY_WEBHOOK` en GitHub (Settings > Secrets > Actions).
 
-El paso 4 mantiene viva la música: los enlaces firmados duran 7 días como máximo y `.github/workflows/renovar.yml` republica cada 3.
+Cada push a `main` publica el sitio.
 
-**Sin Git:** corré `npm run catalogo` con tu `.env` y subí un zip con el *contenido* de `sitio/`. Hay que repetirlo cada menos de 7 días. En la carga manual también hace falta la contraseña.
+### Después de subir música
+
+    gh workflow run renovar.yml
+
+Publica de nuevo para que aparezcan los álbumes. También sirve el botón "Run workflow" en la pestaña Actions de GitHub.
+
+### Renovación de enlaces
+
+Los enlaces firmados duran 7 días como máximo. `.github/workflows/renovar.yml` hace un commit vacío en `main` cada 3 días, y ese push publica el sitio con enlaces nuevos. Por eso conviene hacer `git pull` antes de trabajar en el código.
 
 ## Formato de `catalog.json`
 
