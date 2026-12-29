@@ -74,7 +74,8 @@ export function album(a, { favoritos }) {
         ${a.generos?.length ? `<p class="text-papel/75 text-sm">${a.generos.map(esc).join(', ')}</p>` : ''}</div></div>
     <div><div class="flex flex-wrap gap-2 mb-4"><button type="button" data-accion="tocar" data-k="0" class="accion">Reproducir</button>
       <button type="button" data-accion="mezclar" class="accion-2">Mezclar</button>
-      <button type="button" data-accion="encolar-album" class="accion-2">Sumar a la cola</button></div>${cuerpo}</div></div>`;
+      <button type="button" data-accion="encolar-album" class="accion-2">Sumar a la cola</button>
+      <button type="button" data-accion="album-a-lista" class="accion-2">Agregar a una lista</button></div>${cuerpo}</div></div>`;
 }
 
 export const favoritos = (pistas, o) => `<div class="flex items-center justify-between gap-3 mb-4"><h1 class="font-condensada text-2xl">Favoritos <span class="text-papel/75 text-lg">${pistas.length}</span></h1>
@@ -118,8 +119,35 @@ export function sonando(p, proximos) {
         : '<p class="text-papel/75">No hay más temas en la cola.</p>'}</section></div>`;
 }
 
+export const listas = (xs) => `<div class="flex items-center justify-between gap-3 mb-4"><h1 class="font-condensada text-2xl">Listas <span class="text-papel/75 text-lg">${xs.length}</span></h1>
+  <button type="button" data-accion="lista-nueva" class="accion">Nueva lista</button></div>
+  ${xs.length ? `<ul class="panel">${xs.map((l) => `<li class="fila"><a href="#/lista/${encodeURIComponent(l.id)}" class="fila-tocar"><span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(l.nombre)}</span><span class="block text-sm text-tinta/75">${temas(l.pistas.length)}</span></span></a></li>`).join('')}</ul>`
+    : vacio('Todavía no hay listas', 'Creá una acá, o tocá los tres puntos de un tema y elegí "Agregar a una lista".')}`;
+
+export const lista1 = (l, pistas) => `<h1 class="font-condensada text-2xl break-words">${esc(l.nombre)}</h1>
+  <p class="text-papel/75 text-sm mb-3">${temas(pistas.length)}${l.pistas.length > pistas.length ? `, y ${l.pistas.length - pistas.length} que ya no están en el catálogo` : ''}</p>
+  <div class="flex flex-wrap gap-2 mb-4">${pistas.length ? '<button type="button" data-accion="tocar" data-k="0" class="accion">Reproducir</button><button type="button" data-accion="mezclar" class="accion-2">Mezclar</button>' : ''}
+    <button type="button" data-accion="lista-renombrar" class="accion-2">Cambiar nombre</button><button type="button" data-accion="lista-borrar" class="accion-2">Borrar lista</button></div>
+  ${pistas.length ? `<ol class="panel">${pistas.map((p, k) => `<li class="fila" data-pista="${esc(p.id)}"><button type="button" data-accion="tocar" data-k="${k}" class="fila-tocar">
+    <span class="min-w-0 flex-1"><span class="block truncate font-semibold">${esc(p.titulo)}</span><span class="block truncate text-sm text-tinta/75">${esc(artistaDe(p))}</span></span></button>
+    ${k ? boton('lista-subir', 'subir', `Subir: ${p.titulo}`, { datos: `data-id="${esc(p.id)}" data-otra="${esc(pistas[k - 1].id)}"` }) : ''}
+    ${boton('lista-quitar', 'quitar', `Quitar de la lista: ${p.titulo}`, { datos: `data-id="${esc(p.id)}"` })}</li>`).join('')}</ol>`
+    : vacio('Lista vacía', 'Tocá los tres puntos de un tema y elegí "Agregar a una lista".')}`;
+
+export const elegirLista = (titulo, xs) => `<p id="menu-titulo" class="px-4 pt-4 pb-2 font-semibold truncate">Agregar ${esc(titulo)} a…</p>
+  <div class="max-h-[50dvh] overflow-y-auto">${xs.map((l) => `<button type="button" data-accion="lista-sumar" data-id="${esc(l.id)}" class="menu-item truncate">${esc(l.nombre)}</button>`).join('')}</div>
+  <button type="button" data-accion="lista-nueva-con" class="menu-item font-semibold">Nueva lista</button>
+  <button type="button" data-accion="menu-cerrar" class="menu-item">Cerrar</button>`;
+
+export const formLista = (titulo, valor = '') => `<form id="form-lista" class="p-4"><label class="block"><span id="menu-titulo" class="block font-semibold mb-2">${titulo}</span>
+  <input name="nombre" required maxlength="60" autocomplete="off" enterkeyhint="done" value="${esc(valor)}" class="campo w-full"></label>
+  <div class="flex justify-end gap-2 mt-4"><button type="button" data-accion="menu-cerrar" class="min-h-11 px-4 font-semibold">Cancelar</button><button class="aviso-boton">Guardar</button></div></form>`;
+
+export const confirmarBorrado = (l) => `<div class="p-4"><p id="menu-titulo" class="font-semibold break-words">¿Borrar la lista "${esc(l.nombre)}"?</p><p class="mt-1">Los temas siguen en sus álbumes.</p>
+  <div class="flex justify-end gap-2 mt-4"><button type="button" data-accion="menu-cerrar" class="min-h-11 px-4 font-semibold">Cancelar</button><button type="button" data-accion="lista-borrar-si" class="aviso-boton">Borrar lista</button></div></div>`;
+
 export const menu = (p, esFavorito) => `<p id="menu-titulo" class="px-4 pt-4 pb-2 font-semibold truncate">${esc(p.titulo)}</p>
-  ${[['menu-siguiente', 'Reproducir a continuación'], ['menu-final', 'Sumar al final de la cola'], ['menu-favorito', esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'], ['menu-album', 'Ir al álbum'], ['menu-cerrar', 'Cerrar']]
+  ${[['menu-siguiente', 'Reproducir a continuación'], ['menu-final', 'Sumar al final de la cola'], ['menu-lista', 'Agregar a una lista'], ['menu-favorito', esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'], ['menu-album', 'Ir al álbum'], ['menu-cerrar', 'Cerrar']]
     .map(([a, t]) => `<button type="button" data-accion="${a}" data-id="${esc(p.id)}" class="menu-item">${t}</button>`).join('')}`;
 
 export const aviso = (texto, accion) => `<div class="aviso"><p class="flex-1">${esc(texto)}</p>

@@ -77,6 +77,17 @@ export async function leerBiblioteca(carpeta, { avisar = () => {} } = {}) {
   return { albumes: agrupar(pistas), imagenes };
 }
 
+/** El mismo tema dos veces en un álbum (igual número, título y duración): queda la versión de mejor calidad. */
+function sinRepetidas(ps) {
+  const quedan = [];
+  for (const p of ps) {
+    const k = quedan.findIndex((q) => q.disco === p.disco && q.n === p.n && slugificar(q.titulo) === slugificar(p.titulo) && Math.abs(q.duracion - p.duracion) <= 2);
+    if (k < 0) quedan.push(p);
+    else if (p.bytes > quedan[k].bytes) quedan[k] = p;
+  }
+  return quedan;
+}
+
 /** Agrupa pistas en álbumes. Función pura: no toca el disco. */
 export function agrupar(pistas) {
   // Misma carpeta + mismo álbum = un solo álbum, aunque cada pista traiga otro "artista del álbum" (compilados)
@@ -99,6 +110,7 @@ export function agrupar(pistas) {
   }
   return [...grupos.values()].map(({ id, artista, pistas: ps }) => {
     ps.sort((a, b) => a.disco - b.disco || a.carpeta.localeCompare(b.carpeta, 'es', { numeric: true }) || a.n - b.n || a.archivo.localeCompare(b.archivo, 'es', { numeric: true }));
+    ps = sinRepetidas(ps);
     const usadas = new Set();
     return {
       id, artista, titulo: masComun(ps.map((p) => p.album)), anio: masComun(ps.map((p) => p.anio)),

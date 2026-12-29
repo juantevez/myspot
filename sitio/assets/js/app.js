@@ -2,6 +2,7 @@ import { leer, guardar } from './almacen.js';
 import { Catalogo } from './catalogo.js';
 import { Cola } from './cola.js';
 import { Reproductor } from './reproductor.js';
+import * as L from './listas.js';
 import * as V from './vistas.js';
 
 const $ = (s) => document.querySelector(s);
@@ -11,6 +12,7 @@ const catalogo = new Catalogo({ forzarDemo: new URLSearchParams(location.search)
 const cola = new Cola();
 const rep = new Reproductor(catalogo);
 const favoritos = new Set(leer('favoritos', []));
+let listas = L.validar(leer('listas', []));
 const filtro = { texto: '', genero: '', sinSencillos: leer('sinSencillos', false) };
 let listaActual = []; // ids de la vista abierta, en el orden en que se ven
 let fallasSeguidas = 0;
@@ -122,6 +124,46 @@ function alternarFavorito(id) {
   pintarEstado();
 }
 
+// ---------- Listas ----------
+let porSumar = []; // temas elegidos mientras el diálogo pregunta a qué lista van
+let alGuardarNombre = () => {};
+const listaAbierta = () => listas.find((l) => l.id === ruta().id);
+function cambiarListas(nuevas) {
+  listas = nuevas;
+  guardar('listas', listas);
+  if (['listas', 'lista'].includes(ruta().nombre)) pintarVista({ conservar: true });
+}
+function mostrarDialogo(html) {
+  dialogo.innerHTML = html;
+  if (!dialogo.open) dialogo.showModal();
+}
+function pedirNombre(titulo, valor, fn) {
+  alGuardarNombre = fn;
+  mostrarDialogo(V.formLista(titulo, valor));
+  dialogo.querySelector('input').focus();
+}
+function elegirLista(ids, titulo) {
+  porSumar = ids;
+  if (listas.length) mostrarDialogo(V.elegirLista(titulo, listas));
+  else nuevaListaCon();
+}
+const nuevaLista = (nombre, ids) => {
+  const id = Date.now().toString(36);
+  cambiarListas(L.crear(listas, id, nombre, ids));
+  return id;
+};
+function nuevaListaCon() {
+  pedirNombre('Nombre de la lista nueva', '', (nombre) => { nuevaLista(nombre, porSumar); avisar(`Lista "${nombre}" creada.`); });
+}
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'form-lista') return;
+  e.preventDefault();
+  const nombre = L.limpiarNombre(new FormData(e.target).get('nombre'));
+  if (!nombre) return;
+  dialogo.close();
+  alGuardarNombre(nombre);
+});
+
 // ---------- Pintado ----------
 function ruta() {
   const [nombre = '', id = ''] = location.hash.replace(/^#\/?/, '').split('/');
@@ -147,6 +189,16 @@ function pintarVista({ conservar = false } = {}) {
     listaActual = pistas.map((p) => p.id);
     html = V.favoritos(pistas, { favoritos });
     titulo = 'Favoritos · Rockola';
+  } else if (nombre === 'listas') {
+    html = V.listas(listas);
+    titulo = 'Listas · Rockola';
+  } else if (nombre === 'lista') {
+    const l = listaAbierta();
+    if (!l) { location.replace('#/listas'); return; }
+    const pistas = l.pistas.map((p) => catalogo.pistas.get(p)).filter(Boolean);
+    listaActual = pistas.map((p) => p.id);
+    html = V.lista1(l, pistas);
+    titulo = `${l.nombre} · Rockola`;
   } else if (nombre === 'sonando') {
     html = V.sonando(pistaDe(cola.actual), cola.proximos.map((x) => ({ n: x.n, pista: pistaDe(x) })).filter((x) => x.pista));
   } else {
@@ -158,7 +210,7 @@ function pintarVista({ conservar = false } = {}) {
   document.title = titulo;
   barra.hidden = nombre === 'sonando' || !rep.pista;
   $('#filtros').hidden = nombre === 'sonando';
-  document.querySelectorAll('.enlace-nav').forEach((x) => x.toggleAttribute('aria-current', nombre === 'favoritos'));
+  document.querySelectorAll('.enlace-nav').forEach((x) => x.toggleAttribute('aria-current', x.hash === `#/${nombre === 'lista' ? 'listas' : nombre}`));
   pintarEstado();
   const clave = location.hash || '#/';
   if (conservar) {
@@ -240,12 +292,28 @@ const ACCIONES = {
   mover: (b) => { cola.mover(Number(b.dataset.n), Number(b.dataset.d)); colaCambio(); },
   quitar: (b) => { cola.quitar(Number(b.dataset.n)); colaCambio(); },
   vaciar: () => { cola.vaciarProximos(); colaCambio(); },
-  menu: (b) => { dialogo.innerHTML = V.menu(catalogo.pistas.get(b.dataset.id), favoritos.has(b.dataset.id)); dialogo.showModal(); },
+  menu: (b) => { mostrarDialogo(V.menu(catalogo.pistas.get(b.dataset.id), favoritos.has(b.dataset.id))); },
   'menu-siguiente': (b) => { dialogo.close(); cola.aContinuacion([b.dataset.id]); colaCambio(); avisar('Suena a continuación.'); },
   'menu-final': (b) => { dialogo.close(); cola.alFinal([b.dataset.id]); colaCambio(); avisar('Sumado al final de la cola.'); },
   'menu-favorito': (b) => { dialogo.close(); alternarFavorito(b.dataset.id); },
   'menu-album': (b) => { dialogo.close(); location.hash = `#/album/${encodeURIComponent(catalogo.pistas.get(b.dataset.id).album.id)}`; },
   'menu-cerrar': () => dialogo.close(),
+  'menu-lista': (b) => elegirLista([b.dataset.id], `"${catalogo.pistas.get(b.dataset.id).titulo}"`),
+  'album-a-lista': () => elegirLista(listaActual, 'el álbum'),
+  'lista-sumar': (b) => {
+    const antes = listas.find((l) => l.id === b.dataset.id);
+    dialogo.close();
+    cambiarListas(L.sumar(listas, b.dataset.id, porSumar));
+    const sumados = listas.find((l) => l.id === b.dataset.id).pistas.length - antes.pistas.length;
+    avisar(sumados ? `Agregado a "${antes.nombre}".` : `Ya estaba en "${antes.nombre}".`);
+  },
+  'lista-nueva-con': nuevaListaCon,
+  'lista-nueva': () => pedirNombre('Nombre de la lista nueva', '', (n) => { location.hash = `#/lista/${nuevaLista(n, [])}`; }),
+  'lista-renombrar': () => { const l = listaAbierta(); pedirNombre('Nombre de la lista', l.nombre, (n) => cambiarListas(L.renombrar(listas, l.id, n))); },
+  'lista-borrar': () => mostrarDialogo(V.confirmarBorrado(listaAbierta())),
+  'lista-borrar-si': () => { const { id } = ruta(); dialogo.close(); listas = L.borrar(listas, id); guardar('listas', listas); location.hash = '#/listas'; },
+  'lista-subir': (b) => cambiarListas(L.intercambiar(listas, ruta().id, b.dataset.id, b.dataset.otra)),
+  'lista-quitar': (b) => cambiarListas(L.quitar(listas, ruta().id, b.dataset.id)),
   'cerrar-aviso': cerrarAviso, renovar, reintentar,
   recargar: () => location.reload(),
 };

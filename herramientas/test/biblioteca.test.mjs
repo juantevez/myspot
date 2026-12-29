@@ -15,8 +15,12 @@ test('un álbum en dos carpetas (CD1 y CD2) se une y se ordena por disco y núme
   assert.equal(r.length, 1);
   assert.deepEqual(r[0].pistas.map((p) => p.titulo), ['a', 'b', 'c']);
 });
-test('dos pistas iguales no comparten clave', () => {
-  const [a] = agrupar([pista({ titulo: 'a' }), pista({ titulo: 'a', archivo: '/m/a/otra.mp3' })]);
+test('un tema repetido queda una sola vez, en su mejor versión', () => {
+  const [a] = agrupar([pista({ titulo: 'a', bytes: 5 }), pista({ titulo: 'a', bytes: 9, archivo: '/m/b/a.mp3', carpeta: 'b' })]);
+  assert.deepEqual(a.pistas.map((p) => p.bytes), [9]);
+});
+test('dos versiones de distinta duración se conservan y no comparten clave', () => {
+  const [a] = agrupar([pista({ titulo: 'a' }), pista({ titulo: 'a', duracion: 60, archivo: '/m/a/otra.mp3' })]);
   assert.equal(new Set(a.pistas.map((p) => p.clave)).size, 2);
 });
 test('títulos, géneros y slugs', () => {
