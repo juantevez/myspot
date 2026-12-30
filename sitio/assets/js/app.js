@@ -323,7 +323,7 @@ const ACCIONES = {
   'lista-borrar-si': () => { const { id } = ruta(); dialogo.close(); listas = L.borrar(listas, id); guardar('listas', listas); location.hash = '#/listas'; },
   'lista-subir': (b) => cambiarListas(L.intercambiar(listas, ruta().id, b.dataset.id, b.dataset.otra)),
   'lista-quitar': (b) => cambiarListas(L.quitar(listas, ruta().id, b.dataset.id)),
-  esfera: () => esfera.abrir(), 'esfera-cerrar': () => esfera.cerrar(),
+  esfera: () => esfera.abrir(), 'esfera-cerrar': () => esfera.cerrar(), 'esfera-otro': () => esfera.cambiar(1),
   'cerrar-aviso': cerrarAviso, renovar, reintentar,
   recargar: () => location.reload(),
 };

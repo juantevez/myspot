@@ -1,6 +1,10 @@
-// El ecualizador a pantalla completa, como una esfera de puntos. Se abre y se cierra con doble tap.
+// El ecualizador a pantalla completa. Se abre y se cierra con doble tap, siempre como una esfera de puntos;
+// deslizando se pasa a los otros dibujos (dibujos.js).
 // No tiene bucle propio: Ecualizador llama a paso() con los niveles de cada cuadro.
+import { Parlante, Sismografo } from './dibujos.js';
+
 const PUNTOS = 1100, TONOS = 24, VUELO = 0.9; // segundos que tardan los puntos en ir y volver
+const PASE = 0.45; // segundos que tarda un dibujo en correr al otro
 const ESPERA = 400; // ms entre los dos toques
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 const mezcla = (a, b, t) => a + (b - a) * t;
@@ -23,6 +27,10 @@ export function detectarDoble({ espera = ESPERA, distancia = 40 } = {}) {
     return doble;
   };
 }
+/** Sentido de un deslizamiento horizontal: 1 a la derecha, -1 a la izquierda, 0 si no lo fue. */
+export function sentido(dx, dy, minimo = 45) {
+  return Math.abs(dx) >= minimo && Math.abs(dx) > Math.abs(dy) * 1.5 ? Math.sign(dx) : 0;
+}
 
 // De azul apagado a celeste, y dorado en los golpes. El primer grupo es la cara de atrás.
 const COLORES = [0.35, 1].map((luz) => Array.from({ length: TONOS }, (_, i) => {
@@ -34,6 +42,8 @@ const COLORES = [0.35, 1].map((luz) => Array.from({ length: TONOS }, (_, i) => {
 export class Esfera {
   #puntos = repartir(PUNTOS);
   #meta = 0; #avance = 0; #giro = 0; #ritmo = 0; #relojPie; #relojToque; #porTeclado = false; #vigilia = null;
+  #dibujos = [null, new Sismografo(), new Parlante()]; // el 0 es la esfera, que se dibuja acá
+  #cual = 0; #pase = null; #desde = null; #deslizo = -Infinity;
   constructor(raiz, ecualizador) {
     this.raiz = raiz;
     this.lienzo = raiz.querySelector('canvas');
@@ -44,11 +54,22 @@ export class Esfera {
       const toque = { x: e.clientX, y: e.clientY, t: e.timeStamp };
       if (e.target.closest('#ecualizador')) { if (enBarras(toque)) this.abrir(); return; }
       if (!raiz.contains(e.target)) return;
+      if (e.timeStamp - this.#deslizo < 60) return; // con mouse, soltar después de deslizar también es un clic
       if (e.target.closest('button')) return this.#mostrarPie();
       clearTimeout(this.#relojToque);
       if (enEsfera(toque)) this.cerrar();
       // El tap simple espera un momento, por si llega el segundo
       else this.#relojToque = setTimeout(() => (raiz.classList.contains('con-pie') ? this.#ocultarPie() : this.#mostrarPie()), ESPERA);
+    });
+    raiz.addEventListener('pointerdown', (e) => {
+      if (e.isPrimary) this.#desde = e.button || e.target.closest('button') ? null : { x: e.clientX, y: e.clientY };
+      else this.#desde = null; // dos dedos: no es un deslizamiento
+    });
+    raiz.addEventListener('pointercancel', () => { this.#desde = null; });
+    raiz.addEventListener('pointerup', (e) => {
+      const d = this.#desde && sentido(e.clientX - this.#desde.x, e.clientY - this.#desde.y);
+      this.#desde = null;
+      if (d) { this.#deslizo = e.timeStamp; this.cambiar(d); }
     });
     raiz.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.#meta) { e.preventDefault(); this.cerrar(); } });
@@ -77,9 +98,19 @@ export class Esfera {
     this.#desvelar();
     this.ecualizador.despertar();
   }
+  /** Pasa al dibujo siguiente (1) o al anterior (-1), en ronda. */
+  cambiar(d) {
+    if (!this.#meta || this.#avance < 1) return;
+    const antes = this.#cual, n = this.#dibujos.length;
+    this.#cual = (antes + d + n) % n;
+    this.#pase = quieto.matches ? null : { antes, d, t: 0 };
+    this.raiz.setAttribute('aria-label', this.#dibujos[this.#cual]?.nombre ?? 'Esfera');
+    this.ecualizador.despertar();
+  }
   cerrar() {
     if (!this.#meta) return;
     this.#meta = 0;
+    this.#pase = null;
     this.#ocultarPie();
     this.#salirDePantalla();
     this.#dormir();
@@ -92,6 +123,8 @@ export class Esfera {
     this.cerrar();
     clearTimeout(this.#relojToque);
     this.#avance = 0;
+    this.#cual = 0;
+    this.raiz.setAttribute('aria-label', 'Esfera');
     this.raiz.hidden = true;
     this.#fondo(false);
     // El foco vuelve al botón solo si se abrió con el teclado: si no, quedaría marcado sin motivo
@@ -135,22 +168,49 @@ export class Esfera {
     if (!this.#meta && !this.#avance) { this.terminar(); return false; }
     this.#ritmo = quieto.matches ? 0 : mezcla(this.#ritmo, suena ? 1 : 0, Math.min(1, dt * 2));
     this.#giro += dt * this.#ritmo * 0.3;
+    // Avanzan todos, también los que no se ven: al deslizar, el papel ya viene escrito
+    for (const d of this.#dibujos) d?.avanzar(niveles, this.#ritmo > 0.01 ? dt * this.#ritmo : 0);
+    if (this.#pase && (this.#pase.t += dt / PASE) >= 1) this.#pase = null;
     this.#pintar(niveles);
-    return suena || this.#avance !== this.#meta || this.#ritmo > 0.01;
+    return suena || this.#pase !== null || this.#avance !== this.#meta || this.#ritmo > 0.01;
   }
   #pintar(n) {
-    const c = this.lienzo, x = c.getContext('2d'), W = c.width, H = c.height, k = this.escala;
-    const avance = this.#avance, golpe = Math.max(n[0], n[1]), R = Math.min(W, H) * 0.3 * (1 + golpe * 0.14);
+    const c = this.lienzo, x = c.getContext('2d'), W = c.width, H = c.height, avance = this.#avance;
     x.clearRect(0, 0, W, H);
     x.fillStyle = `rgb(5 6 8 / ${suave(limitar(avance * 1.5))})`;
     x.fillRect(0, 0, W, H);
+    const dibujar = (cual, corrido, alfa) => {
+      if (alfa <= 0) return;
+      x.save();
+      x.translate(corrido, 0);
+      x.globalAlpha = alfa;
+      const d = this.#dibujos[cual];
+      d ? d.pintar(x, W, H, this.escala, n) : this.#pintarPuntos(x, W, H, n);
+      x.restore();
+    };
+    if (this.#pase) {
+      const { antes, d, t } = this.#pase, v = suave(t);
+      dibujar(antes, d * W * v, 1 - v);
+      dibujar(this.#cual, d * W * (v - 1), v);
+    } else if (this.#cual && avance < 1) {
+      // Al cerrar, el dibujo se deshace en puntos que vuelan al ecualizador
+      const entero = suave(limitar(avance * 4 - 3));
+      dibujar(this.#cual, 0, entero);
+      x.globalAlpha = 1 - entero;
+      this.#pintarPuntos(x, W, H, n, this.#dibujos[this.#cual]);
+      x.globalAlpha = 1;
+    } else dibujar(this.#cual, 0, 1);
+  }
+  /** La esfera; o, si viene otro dibujo, sus puntos en vuelo. */
+  #pintarPuntos(x, W, H, n, otro = null) {
+    const k = this.escala, avance = this.#avance, golpe = Math.max(n[0], n[1]), R = Math.min(W, H) * 0.3 * (1 + golpe * 0.14);
     // Corazón rojo, como la pirámide del ecualizador
     const brasa = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, R * 1.15), fuerza = suave(avance) * (0.1 + golpe * 0.65);
     brasa.addColorStop(0, `rgb(255 74 28 / ${fuerza})`);
     brasa.addColorStop(0.5, `rgb(190 30 16 / ${fuerza * 0.4})`);
     brasa.addColorStop(1, 'rgb(120 14 10 / 0)');
     x.fillStyle = brasa;
-    x.fillRect(0, 0, W, H);
+    if (!otro) x.fillRect(0, 0, W, H);
 
     const origen = avance < 1 ? this.ecualizador.origen() : [];
     const inclina = 0.38, ci = Math.cos(inclina), si = Math.sin(inclina);
@@ -164,6 +224,7 @@ export class Esfera {
       const x3 = p.r * Math.cos(a) * radio, z = p.r * Math.sin(a) * radio, y3 = p.y * radio;
       const y2 = y3 * ci - z * si, z2 = y3 * si + z * ci, f = 3.6 / (3.6 - z2);
       let px = W / 2 + x3 * f * R, py = H / 2 - y2 * f * R;
+      if (otro) [px, py] = otro.destino(i, PUNTOS, W, H);
       if (origen.length) {
         const v = suave(limitar(avance * 1.5 - p.demora * 0.5)), [ox, oy] = origen[i % origen.length];
         px = mezcla(ox * k, px, v); py = mezcla(oy * k, py, v);
