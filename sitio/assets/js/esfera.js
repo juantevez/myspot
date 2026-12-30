@@ -1,7 +1,7 @@
 // El ecualizador a pantalla completa. Se abre y se cierra con doble tap, siempre como una esfera de puntos;
 // deslizando se pasa a los otros dibujos (dibujos.js).
 // No tiene bucle propio: Ecualizador llama a paso() con los niveles de cada cuadro.
-import { Parlante, Sismografo } from './dibujos.js';
+import { Anillo, Muro } from './dibujos.js';
 
 const PUNTOS = 1100, TONOS = 24, VUELO = 0.9; // segundos que tardan los puntos en ir y volver
 const PASE = 0.45; // segundos que tarda un dibujo en correr al otro
@@ -42,7 +42,7 @@ const COLORES = [0.35, 1].map((luz) => Array.from({ length: TONOS }, (_, i) => {
 export class Esfera {
   #puntos = repartir(PUNTOS);
   #meta = 0; #avance = 0; #giro = 0; #ritmo = 0; #relojPie; #relojToque; #porTeclado = false; #vigilia = null;
-  #dibujos = [null, new Sismografo(), new Parlante()]; // el 0 es la esfera, que se dibuja acá
+  #dibujos = [null, new Muro(), new Anillo()]; // el 0 es la esfera, que se dibuja acá
   #cual = 0; #pase = null; #desde = null; #deslizo = -Infinity;
   constructor(raiz, ecualizador) {
     this.raiz = raiz;
@@ -168,8 +168,8 @@ export class Esfera {
     if (!this.#meta && !this.#avance) { this.terminar(); return false; }
     this.#ritmo = quieto.matches ? 0 : mezcla(this.#ritmo, suena ? 1 : 0, Math.min(1, dt * 2));
     this.#giro += dt * this.#ritmo * 0.3;
-    // Avanzan todos, también los que no se ven: al deslizar, el papel ya viene escrito
-    for (const d of this.#dibujos) d?.avanzar(niveles, this.#ritmo > 0.01 ? dt * this.#ritmo : 0);
+    // Avanzan todos, también los que no se ven: al deslizar, ya vienen al día
+    for (const d of this.#dibujos) d?.avanzar(niveles, dt);
     if (this.#pase && (this.#pase.t += dt / PASE) >= 1) this.#pase = null;
     this.#pintar(niveles);
     return suena || this.#pase !== null || this.#avance !== this.#meta || this.#ritmo > 0.01;
@@ -185,7 +185,7 @@ export class Esfera {
       x.translate(corrido, 0);
       x.globalAlpha = alfa;
       const d = this.#dibujos[cual];
-      d ? d.pintar(x, W, H, this.escala, n) : this.#pintarPuntos(x, W, H, n);
+      d ? d.pintar(x, W, H, this.escala) : this.#pintarPuntos(x, W, H, n);
       x.restore();
     };
     if (this.#pase) {

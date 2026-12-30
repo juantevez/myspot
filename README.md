@@ -56,7 +56,7 @@ Publica de nuevo para que aparezcan los álbumes. También sirve el botón "Run 
 ### Ecualizador
 `npm run subir` analiza cada tema en tu compu (necesita `ffmpeg`) y guarda en `espectros/` cuánto suena cada banda, 15 veces por segundo. El reproductor lo dibuja siguiendo la música. No se analiza en vivo porque en iPhone eso puede cortar el audio con la pantalla bloqueada.
 
-Con doble tap sobre el ecualizador (o con el botón de la esquina) se convierte en una esfera a pantalla completa. Otro doble tap, Escape o "atrás" vuelven al reproductor; un tap solo muestra el tema y la pausa. Deslizando a la derecha pasa a un sismógrafo, después a un parlante, y vuelve a la esfera. Mientras está abierta, la pantalla del teléfono no se apaga (necesita https).
+Con doble tap sobre el ecualizador (o con el botón de la esquina) se convierte en una esfera a pantalla completa. Otro doble tap, Escape o "atrás" vuelven al reproductor; un tap solo muestra el tema y la pausa. Deslizando a la derecha pasa a un muro de barras de colores, después a un anillo, y vuelve a la esfera. Mientras está abierta, la pantalla del teléfono no se apaga (necesita https).
 
 Para los temas subidos antes de que existiera el ecualizador: `npm run espectros`, y después republicar. Un tema sin estos datos suena igual, con el ecualizador apagado.
 
