@@ -70,6 +70,9 @@ export class Sismografo {
   }
 }
 
+// Fuerza de la vibración: cuánto crecen el cono y la tapa al salir, y cuánto tiembla la caja
+const CONO = 0.08, TAPA = 0.36, CAJA = 0.014;
+
 /** Un parlante sin rejilla, de frente: suspensión de goma, cono y tapa. Los graves lo empujan. */
 export class Parlante {
   nombre = 'Parlante';
@@ -77,7 +80,7 @@ export class Parlante {
   avanzar(n, dt) {
     if (!dt) return;
     this.#fase += dt * VUELTA;
-    this.#empuje = Math.max(n[0], n[1], n[2] * 0.8);
+    this.#empuje = Math.max(n[0], n[1], n[2] * 0.8) ** 0.7; // que los graves suaves también se noten
     this.#medios = (n[3] + n[4] + n[5]) / 3;
     this.#agudos = (n[7] + n[8] + n[9]) / 3;
   }
@@ -89,7 +92,7 @@ export class Parlante {
   pintar(x, W, H, k) {
     const s = this.salida(), R = Math.min(W, H) * 0.42;
     // La caja entera acusa el golpe
-    const cx = W / 2 + this.#empuje * Math.sin(this.#fase * 17) * R * 0.006, cy = H / 2 - H * 0.03 + this.#empuje * Math.cos(this.#fase * 19) * R * 0.006;
+    const cx = W / 2 + this.#empuje * Math.sin(this.#fase * 17) * R * CAJA, cy = H / 2 - H * 0.03 + this.#empuje * Math.cos(this.#fase * 19) * R * CAJA;
     const disco = (r, relleno) => { x.beginPath(); x.arc(cx, cy, r, 0, VUELTA); x.fillStyle = relleno; x.fill(); };
     const aro = (r, ancho, color) => { x.beginPath(); x.arc(cx, cy, r, 0, VUELTA); x.lineWidth = ancho; x.strokeStyle = color; x.stroke(); };
     const radial = (r0, r1, ...paradas) => { const g = x.createRadialGradient(cx, cy, r0, cx, cy, r1); paradas.forEach(([p, c]) => g.addColorStop(p, c)); return g; };
@@ -105,21 +108,21 @@ export class Parlante {
       x.beginPath(); x.arc(tx, ty, R * 0.014, 0, VUELTA); x.fillStyle = '#7d8389'; x.fill();
     }
     // Círculo 1: suspensión. El borde de afuera está pegado al marco y el de adentro va con el cono
-    const goma = R * 0.88, cono = R * 0.72 * (1 + s * 0.045), tapa = R * 0.27 * (1 + s * 0.2);
+    const goma = R * 0.88, cono = R * 0.72 * (1 + s * CONO), tapa = R * 0.27 * (1 + s * TAPA);
     disco(goma, '#060708');
     disco(goma * 0.985, radial(cono, goma, [0, '#08090a'], [0.5 - s * 0.12, gris(62 + s * 26)], [1, '#0a0b0d']));
     // Círculo 2: cono, más claro al salir y más oscuro al entrar
     disco(cono, radial(tapa, cono, [0, gris(15 + s * 10)], [0.55, gris(36 + s * 18)], [1, gris(60 + s * 26)]));
     for (let i = 1; i <= 7; i++) { // las ondas viajan del centro al borde
-      const q = i / 8, r = mezcla(tapa, cono, q) + R * 0.012 * this.salida(q * 0.05);
+      const q = i / 8, r = mezcla(tapa, cono, q) + R * 0.022 * this.salida(q * 0.05);
       aro(r, 1.2 * k, gris(140, 0.1 + this.#medios * 0.35));
     }
     aro(cono, 2.5 * k, `rgb(90 175 255 / ${limitar(0.25 + this.#empuje * 0.75)})`);
     // Estela: posiciones recientes del borde y de la tapa, borrosas como en un parlante de verdad
     for (let i = 1; i <= 4; i++) {
       const a = this.salida(i * 0.012);
-      aro(R * 0.72 * (1 + a * 0.045), 2 * k, `rgb(90 175 255 / ${0.16 * this.#empuje})`);
-      aro(R * 0.27 * (1 + a * 0.2), 2 * k, `rgb(255 216 115 / ${0.28 * this.#empuje})`);
+      aro(R * 0.72 * (1 + a * CONO), 2 * k, `rgb(90 175 255 / ${0.16 * this.#empuje})`);
+      aro(R * 0.27 * (1 + a * TAPA), 2 * k, `rgb(255 216 115 / ${0.28 * this.#empuje})`);
     }
     // Círculo 3: tapa central, abombada
     disco(tapa * 1.06, '#050607');
