@@ -20,19 +20,26 @@ export class Ecualizador {
   #lienzo = null; #datos = null; #url = null; #cuadro = 0; #antes = 0;
   #niveles = Array(10).fill(0); #picos = Array(10).fill(0);
   #reloj = { leido: -1, en: 0 };
+  esfera = null; // la pone Esfera: mientras está abierta, dibuja ella
   constructor(rep) {
     this.rep = rep;
-    rep.addEventListener('cambio', () => this.#despertar());
-    quieto.addEventListener('change', () => this.#despertar());
+    rep.addEventListener('cambio', () => this.despertar());
+    quieto.addEventListener('change', () => this.despertar());
   }
   montar(lienzo) {
     this.#lienzo = lienzo;
     if (!lienzo) return;
     this.#medir();
     this.#pintar();
-    this.#despertar();
+    this.despertar();
   }
-  #despertar() {
+  /** Centro de cada celda en la ventana: de ahí salen los puntos de la esfera, y ahí vuelven. */
+  origen() {
+    if (!this.#lienzo?.isConnected) return [];
+    const { left, top, width, height } = this.#lienzo.getBoundingClientRect();
+    return this.centros.map(([x, y]) => [left + x * width, top + y * height]);
+  }
+  despertar() {
     if (!this.#lienzo) return;
     this.#cargar();
     if (!this.#cuadro) { this.#antes = performance.now(); this.#cuadro = requestAnimationFrame((t) => this.#paso(t)); }
@@ -71,7 +78,8 @@ export class Ecualizador {
       if (this.#picos[b] > 0.005) vivo = true;
       return v;
     });
-    this.#pintar();
+    if (this.esfera?.abierta && this.esfera.paso(this.#niveles, dt, suena)) vivo = true;
+    if (!this.esfera?.abierta) this.#pintar();
     if (vivo) this.#cuadro = requestAnimationFrame((t) => this.#paso(t));
   }
 
@@ -86,6 +94,10 @@ export class Ecualizador {
       const a = (k + 0.09) / cols * 2 - 1, b = (k + 0.91) / cols * 2 - 1;
       const cerca = 1 - f / FILAS, lejos = 1 - (f + 0.8) / FILAS;
       return poligono([punto(a, lejos), punto(b, lejos), punto(b, cerca), punto(a, cerca)]);
+    }));
+    this.centros = this.celdas.flatMap((filas, k) => filas.map((_, f) => {
+      const [x, y] = punto((k + 0.5) / cols * 2 - 1, 1 - (f + 0.4) / FILAS);
+      return [x / W, y / H];
     }));
     this.puntos = Array.from({ length: cols - 1 }, (_, k) => Array.from({ length: FILAS - 1 }, (_, f) => {
       const s = 1 - (f + 0.9) / FILAS, [x, y] = punto((k + 1) / cols * 2 - 1, s), p = new Path2D();

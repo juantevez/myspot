@@ -105,6 +105,19 @@
 
   .pantalla { @apply rounded-lg overflow-hidden; border: 3px solid #08090a; outline: 1px solid #5d6268; background: linear-gradient(115deg, #15181c, #050608 30% 72%, #101317); }
   .ecualizador { display: block; width: 100%; height: 7rem; filter: drop-shadow(0 0 5px rgb(40 130 255 / .5)); }
+  /* manipulation: el doble tap no hace zoom */
+  .ecualizador { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .con-esfera { overflow: hidden; }
+  .con-esfera .ecualizador { visibility: hidden; }
+  .boton-esfera { @apply absolute top-0 right-0 text-papel/70 hover:text-ambar; }
+  .boton-esfera:focus-visible { outline-offset: -3px; }
+  .boton-esfera .icono { width: 1.15rem; height: 1.15rem; }
+
+  /* Debajo de los avisos (z-40), para que un error se siga viendo */
+  .esfera { @apply fixed inset-0 z-35 outline-none; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .esfera canvas { display: block; width: 100%; height: 100%; }
+  .esfera-pie { @apply absolute inset-x-0 bottom-0 mx-auto max-w-xl flex items-center gap-4 px-5 pt-4; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .con-pie .esfera-pie, .esfera-pie:has(:focus-visible) { opacity: 1; pointer-events: auto; }
   .pantalla-pie { @apply px-2 py-1.5 border-t border-papel/15; background: #0a0b0d; }
   .pantalla .rango { height: 2.25rem; }
   .pantalla .rango::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px #3b4046; background: linear-gradient(#8cc4ff, #1f78ff) 0 / calc(var(--p) * 100%) 100% no-repeat #131518; }

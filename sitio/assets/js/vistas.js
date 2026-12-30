@@ -13,6 +13,7 @@ const TRAZOS = {
   subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   bajar: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   quitar: '<path d="M6 6l12 12M18 6L6 18"/>',
+  esfera: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12c4 3 13 3 17 0M12 3.500c-4.500 4-4.500 13 0 17M12 3.500c4.500 4 4.500 13 0 17"/>',
   cola: '<path d="M4 6h16M4 11h16M4 16h8M16 14v6l5-3z"/>',
 };
 export const icono = (n) => `<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TRAZOS[n]}</svg>`;
@@ -101,6 +102,8 @@ export const barra = (p) => `<div class="barra"><div class="mx-auto max-w-7xl px
       ${volumen('flex w-40')}<a href="#/sonando" class="boton" aria-label="Ver la cola" title="Ver la cola">${icono('cola')}</a></div>
   </div><div class="md:hidden h-1 bg-papel/20"><div data-ver="linea" class="h-full bg-ambar origin-left" style="transform:scaleX(0)"></div></div></div>`;
 
+export const temaEsfera = (p) => `<span class="block truncate font-condensada text-2xl">${esc(p.titulo)}</span><span class="block truncate text-ambar">${esc(artistaDe(p))}</span>`;
+
 export function sonando(p, proximos) {
   if (!p) return vacio('No suena nada', '<a href="#/" class="underline">Elegí un álbum</a> para empezar.');
   const cartel = ['ROCKOLA', 'TU MÚSICA SIN LÍMITES', `SUENA: ${p.titulo} • ${artistaDe(p)}`, ...(proximos.length ? [`SIGUE: ${proximos[0].pista.titulo} • ${artistaDe(proximos[0].pista)}`] : []), 'TUS FAVORITOS SIEMPRE SONANDO'].map((t) => `+++ ${esc(t)} `).join('');
@@ -111,7 +114,7 @@ export function sonando(p, proximos) {
       <div class="flex items-center gap-3 px-4 pb-2"><div class="min-w-0 flex-1"><h1 class="font-condensada text-3xl leading-tight line-clamp-2">${esc(p.titulo)}</h1>
         <p class="truncate text-lg leading-snug text-ambar">${esc(artistaDe(p))}</p><a href="#/album/${encodeURIComponent(p.album.id)}" class="block truncate text-papel/75 py-1 hover:text-papel">${esc(p.album.titulo)}</a></div>
         ${boton('favorito', 'corazon', 'Favorito', { clase: 'corazon corazon-luz', datos: `data-id="${esc(p.id)}"`, estado: false })}</div>
-      <div class="pantalla"><canvas id="ecualizador" class="ecualizador" aria-hidden="true"></canvas>
+      <div class="pantalla"><div class="relative"><canvas id="ecualizador" class="ecualizador" aria-hidden="true"></canvas>${boton('esfera', 'esfera', 'Ver la esfera (doble tap)', { clase: 'boton-esfera' })}</div>
         <div class="pantalla-pie">${avance()}</div></div>
       <div class="teclado">${boton('azar', 'azar', 'Aleatorio', { estado: false })}
         <div class="teclas">${[['anterior', 'anterior', 'Anterior'], ['alternar', 'play', 'Reproducir'], ['siguiente', 'siguiente', 'Siguiente']]

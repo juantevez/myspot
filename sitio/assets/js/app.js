@@ -2,6 +2,7 @@ import { leer, guardar } from './almacen.js';
 import { Catalogo } from './catalogo.js';
 import { Cola } from './cola.js';
 import { Ecualizador } from './ecualizador.js';
+import { Esfera } from './esfera.js';
 import { Reproductor } from './reproductor.js';
 import * as L from './listas.js';
 import * as V from './vistas.js';
@@ -13,6 +14,7 @@ const catalogo = new Catalogo({ forzarDemo: new URLSearchParams(location.search)
 const cola = new Cola();
 const rep = new Reproductor(catalogo);
 const ecualizador = new Ecualizador(rep);
+const esfera = new Esfera($('#esfera'), ecualizador);
 const favoritos = new Set(leer('favoritos', []));
 let listas = L.validar(leer('listas', []));
 const filtro = { texto: '', genero: '', sinSencillos: leer('sinSencillos', false) };
@@ -213,6 +215,7 @@ function pintarVista({ conservar = false } = {}) {
   }
   vista.innerHTML = html;
   ecualizador.montar($('#ecualizador'));
+  if (!$('#ecualizador')) esfera.terminar();
   document.title = titulo;
   barra.hidden = nombre === 'sonando' || !rep.pista;
   $('#filtros').hidden = nombre === 'sonando';
@@ -232,7 +235,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 function pintarBarra() {
   const p = pistaDe(cola.actual);
-  if (p) barra.innerHTML = V.barra(p);
+  if (p) { barra.innerHTML = V.barra(p); $('#esfera-tema').innerHTML = V.temaEsfera(p); }
   barra.hidden = !p || ruta().nombre === 'sonando';
   pintarEstado();
 }
@@ -320,6 +323,7 @@ const ACCIONES = {
   'lista-borrar-si': () => { const { id } = ruta(); dialogo.close(); listas = L.borrar(listas, id); guardar('listas', listas); location.hash = '#/listas'; },
   'lista-subir': (b) => cambiarListas(L.intercambiar(listas, ruta().id, b.dataset.id, b.dataset.otra)),
   'lista-quitar': (b) => cambiarListas(L.quitar(listas, ruta().id, b.dataset.id)),
+  esfera: () => esfera.abrir(), 'esfera-cerrar': () => esfera.cerrar(),
   'cerrar-aviso': cerrarAviso, renovar, reintentar,
   recargar: () => location.reload(),
 };

@@ -36,6 +36,15 @@
   <main id="vista" tabindex="-1" class="mx-auto max-w-7xl px-4 pt-5 pb-40 outline-none"><p class="py-20 text-center text-papel/75">Cargando la música…</p></main>
   <div id="barra" hidden></div>
 
+  <div id="esfera" class="esfera" role="dialog" aria-modal="true" aria-label="Esfera" tabindex="-1" hidden>
+    <canvas aria-hidden="true"></canvas>
+    <div class="esfera-pie">
+      <button type="button" data-accion="alternar" class="boton boton-play" aria-label="Reproducir"></button>
+      <div class="min-w-0 flex-1"><p id="esfera-tema"></p><p class="text-sm text-papel/75">Doble tap para volver</p></div>
+      <button type="button" data-accion="esfera-cerrar" class="accion-2 shrink-0">Volver</button>
+    </div>
+  </div>
+
   <dialog id="menu" aria-labelledby="menu-titulo" class="menu"></dialog>
   <noscript><p class="p-6">La rockola necesita JavaScript para reproducir música.</p></noscript>
 </body>
