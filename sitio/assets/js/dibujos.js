@@ -26,8 +26,8 @@ export class Pista {
     if (W === this.#W && H === this.#H) return;
     this.#W = W; this.#H = H;
     const FILAS = Pista.FILAS, cols = this.niveles.length * 2 - 1;
-    // En una pantalla alta no se estira: ocupa todo el ancho y queda centrada (en un teléfono, un tercio del alto)
-    const h = Math.min(H, W / 1.4), arriba = (H - h) / 2;
+    // En una pantalla alta no se estira: ocupa todo el ancho y queda centrada (en un teléfono, un cuarto del alto)
+    const h = Math.min(H, W / 1.8), arriba = (H - h) / 2;
     const U = Math.min(h, W * 0.46), horizonte = arriba + h * 0.46 - (h - U) * 0.1;
     // Se abre desde el fondo y cae hacia los costados
     const punto = (u, s) => [W / 2 + u * W * mezcla(0.13, 0.5, s ** 1.25), mezcla(horizonte, arriba + h * 0.92, s ** 1.35) + u * u * U * mezcla(0.03, 0.16, s)];
