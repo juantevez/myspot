@@ -26,10 +26,11 @@ export class Pista {
     if (W === this.#W && H === this.#H) return;
     this.#W = W; this.#H = H;
     const FILAS = Pista.FILAS, cols = this.niveles.length * 2 - 1;
-    // En una pantalla alta se estira la pista, no lo que hay sobre el horizonte
-    const U = Math.min(H, W * 0.46), horizonte = H * 0.46 - (H - U) * 0.1;
+    // En una pantalla alta no se estira: ocupa todo el ancho y queda centrada (en un teléfono, un tercio del alto)
+    const h = Math.min(H, W / 1.4), arriba = (H - h) / 2;
+    const U = Math.min(h, W * 0.46), horizonte = arriba + h * 0.46 - (h - U) * 0.1;
     // Se abre desde el fondo y cae hacia los costados
-    const punto = (u, s) => [W / 2 + u * W * mezcla(0.13, 0.5, s ** 1.25), mezcla(horizonte, H * 0.92, s ** 1.35) + u * u * U * mezcla(0.03, 0.16, s)];
+    const punto = (u, s) => [W / 2 + u * W * mezcla(0.13, 0.5, s ** 1.25), mezcla(horizonte, arriba + h * 0.92, s ** 1.35) + u * u * U * mezcla(0.03, 0.16, s)];
     const poligono = (ps) => { const p = new Path2D(); ps.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
     this.celdas = Array.from({ length: cols }, (_, k) => Array.from({ length: FILAS }, (_, f) => {
       const a = (k + 0.09) / cols * 2 - 1, b = (k + 0.91) / cols * 2 - 1;
