@@ -1,7 +1,7 @@
-// El ecualizador a pantalla completa. Se abre y se cierra con doble tap, siempre como una esfera de puntos;
-// deslizando se pasa a los otros dibujos (dibujos.js).
+// El ecualizador a pantalla completa. Se abre y se cierra con doble tap, siempre con el mismo visor del equipo, que crece;
+// deslizando se pasa a la esfera de puntos y a los otros dibujos (dibujos.js).
 // No tiene bucle propio: Ecualizador llama a paso() con los niveles de cada cuadro.
-import { Anillo, Muro } from './dibujos.js';
+import { Anillo, Muro, Pista } from './dibujos.js';
 
 const PUNTOS = 1100, TONOS = 24, VUELO = 0.9; // segundos que tardan los puntos en ir y volver
 const PASE = 0.45; // segundos que tarda un dibujo en correr al otro
@@ -42,7 +42,8 @@ const COLORES = [0.35, 1].map((luz) => Array.from({ length: TONOS }, (_, i) => {
 export class Esfera {
   #puntos = repartir(PUNTOS);
   #meta = 0; #avance = 0; #giro = 0; #ritmo = 0; #relojPie; #relojToque; #porTeclado = false; #vigilia = null;
-  #dibujos = [null, new Muro(), new Anillo()]; // el 0 es la esfera, que se dibuja acá
+  #pista = new Pista();
+  #dibujos = [this.#pista, null, new Muro(), new Anillo()]; // null es la esfera, que se dibuja acá
   #cual = 0; #pase = null; #desde = null; #deslizo = -Infinity;
   constructor(raiz, ecualizador) {
     this.raiz = raiz;
@@ -88,6 +89,8 @@ export class Esfera {
     this.#porTeclado = document.activeElement.matches('[data-accion="esfera"]:focus-visible');
     this.raiz.hidden = false;
     this.#fondo(true);
+    this.#nombrar();
+    this.#pista.igualar(this.ecualizador.visor);
     this.#medir();
     this.#mostrarPie();
     this.raiz.focus({ preventScroll: true });
@@ -104,9 +107,10 @@ export class Esfera {
     const antes = this.#cual, n = this.#dibujos.length;
     this.#cual = (antes + d + n) % n;
     this.#pase = quieto.matches ? null : { antes, d, t: 0 };
-    this.raiz.setAttribute('aria-label', this.#dibujos[this.#cual]?.nombre ?? 'Esfera');
+    this.#nombrar();
     this.ecualizador.despertar();
   }
+  #nombrar() { this.raiz.setAttribute('aria-label', this.#dibujos[this.#cual]?.nombre ?? 'Esfera'); }
   cerrar() {
     if (!this.#meta) return;
     this.#meta = 0;
@@ -124,7 +128,6 @@ export class Esfera {
     clearTimeout(this.#relojToque);
     this.#avance = 0;
     this.#cual = 0;
-    this.raiz.setAttribute('aria-label', 'Esfera');
     this.raiz.hidden = true;
     this.#fondo(false);
     // El foco vuelve al botón solo si se abrió con el teclado: si no, quedaría marcado sin motivo
@@ -192,7 +195,9 @@ export class Esfera {
       const { antes, d, t } = this.#pase, v = suave(t);
       dibujar(antes, d * W * v, 1 - v);
       dibujar(this.#cual, d * W * (v - 1), v);
-    } else if (this.#cual && avance < 1) {
+    } else if (avance < 1 && this.#dibujos[this.#cual] === this.#pista) {
+      this.#pintarVisor(x, W, H);
+    } else if (avance < 1 && this.#dibujos[this.#cual]) {
       // Al cerrar, el dibujo se deshace en puntos que vuelan al ecualizador
       const entero = suave(limitar(avance * 4 - 3));
       dibujar(this.#cual, 0, entero);
@@ -200,6 +205,17 @@ export class Esfera {
       this.#pintarPuntos(x, W, H, n, this.#dibujos[this.#cual]);
       x.globalAlpha = 1;
     } else dibujar(this.#cual, 0, 1);
+  }
+  /** La pista a mitad de camino entre su lugar en el equipo y la pantalla completa. */
+  #pintarVisor(x, W, H) {
+    const r = this.ecualizador.recuadro(), k = this.escala, v = suave(this.#avance);
+    if (!r) return;
+    const w = Math.round(mezcla(r.width * k, W, v)), h = Math.round(mezcla(r.height * k, H, v));
+    x.save();
+    x.translate(mezcla(r.left * k, 0, v), mezcla(r.top * k, 0, v));
+    x.beginPath(); x.rect(0, 0, w, h); x.clip();
+    this.#pista.pintar(x, w, h);
+    x.restore();
   }
   /** La esfera; o, si viene otro dibujo, sus puntos en vuelo. */
   #pintarPuntos(x, W, H, n, otro = null) {

@@ -116,7 +116,9 @@
   /* Debajo de los avisos (z-40), para que un error se siga viendo */
   .esfera { @apply fixed inset-0 z-35 outline-none; touch-action: none; user-select: none; -webkit-user-select: none; }
   .esfera canvas { display: block; width: 100%; height: 100%; }
-  .esfera-pie { @apply absolute inset-x-0 bottom-0 mx-auto max-w-xl flex items-center gap-4 px-5 pt-4; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .esfera-pie { @apply absolute inset-x-0 bottom-0 mx-auto max-w-xl flex items-center gap-4 px-5 pt-4; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); isolation: isolate; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  /* Sombra de lado a lado, para leer el pie sobre las celdas prendidas de la pista */
+  .esfera-pie::before { content: ""; position: fixed; inset: auto 0 0; z-index: -1; height: 13rem; background: linear-gradient(transparent, rgb(5 6 8 / .88) 45%); }
   .con-pie .esfera-pie, .esfera-pie:has(:focus-visible) { opacity: 1; pointer-events: auto; }
   .pantalla-pie { @apply px-2 py-1.5 border-t border-papel/15; background: #0a0b0d; }
   .pantalla .rango { height: 2.25rem; }

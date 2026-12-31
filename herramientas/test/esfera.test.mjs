@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
-const { Anillo, Barras } = await import('../../sitio/assets/js/dibujos.js');
+const { Anillo, Barras, Pista } = await import('../../sitio/assets/js/dibujos.js');
 const { detectarDoble, repartir, sentido } = await import('../../sitio/assets/js/esfera.js');
 
 test('los puntos caen sobre la esfera y cada uno tiene una banda válida', () => {
@@ -44,4 +44,14 @@ test('el anillo larga chispas con un golpe, no con un sonido parejo', () => {
   assert.ok(a.chispas.length > 0);
   for (let i = 0; i < 120; i++) a.avanzar(bajo, 1 / 60);
   assert.equal(a.chispas.length, 0);
+});
+test('en la pista los picos bajan de a poco, y al abrirse sigue desde el visor chico', () => {
+  const chica = new Pista(), grande = new Pista();
+  chica.avanzar(Array(10).fill(0.8), 0.1);
+  chica.avanzar(Array(10).fill(0.2), 0.1);
+  for (const p of chica.picos) assert.ok(p > 0.7 && p < 0.8);
+  grande.igualar(chica);
+  assert.deepEqual([grande.niveles, grande.picos], [chica.niveles, chica.picos]);
+  grande.avanzar(Array(10).fill(0), 0.1);
+  for (const p of chica.picos) assert.ok(p > 0.7, 'cada una sigue por su lado');
 });
